@@ -1868,7 +1868,7 @@ function calcSig(){try{return JSON.stringify(CALC);}catch(e){return '';}}
   try{STORE.db=window.claude&&claude.use?await claude.use('db'):null;}catch(e){STORE.db=null;}
   try{
     if(STORE.db){STORE.mode='gedeeld';const snap=await STORE.db.collection('calculaties').get();snap.docs.forEach(d=>{const v=d.data();if(v&&v.naam)STORE.items[v.naam]=v;});}
-    else{STORE.mode='lokaal';let raw=null;try{raw=localStorage.getItem('offertestraat.calculaties');}catch(e){}if(raw){const v=JSON.parse(raw);Object.assign(STORE.items,v||{});}}
+    else{STORE.mode='lokaal';let raw=null;try{raw=localStorage.getItem('offertestraat.accountancy.calculaties');}catch(e){}if(raw){const v=JSON.parse(raw);Object.assign(STORE.items,v||{});}}
   }catch(e){STORE.mode=STORE.db?'gedeeld (niet bereikbaar)':'geheugen';}
   STORE.loaded=true;
   Object.values(STORE.items).forEach(stApplyEverywhere);
@@ -1878,7 +1878,7 @@ function calcSig(){try{return JSON.stringify(CALC);}catch(e){return '';}}
 
 async function stPersist(item){
   if(STORE.db){await STORE.db.collection('calculaties').doc(slug(item.naam)).set(item);return 'gedeeld';}
-  try{localStorage.setItem('offertestraat.calculaties',JSON.stringify(STORE.items));return 'lokaal';}catch(e){return 'geheugen';}
+  try{localStorage.setItem('offertestraat.accountancy.calculaties',JSON.stringify(STORE.items));return 'lokaal';}catch(e){return 'geheugen';}
 }
 let SAVING=false;
 async function calcSave(){
@@ -1958,11 +1958,11 @@ function fbPage(){if(document.getElementById('pv')&&document.getElementById('pv'
 function fbContext(){const c=document.getElementById('calcProspect');const p=c&&c.value?c.value:'';let k='';try{k=typeof klantNaam==='function'?klantNaam():'';}catch(e){}return {lead:p,klant:k&&k!=='[klant]'?k:''};}
 function fbEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fbOpts(arr,cur,all){return (all?'<option value="">'+all+'</option>':'')+arr.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+fbEsc(v)+'"'+(v===cur?' selected':'')+'>'+fbEsc(l)+'</option>';}).join('');}
-function fbSaveLocal(){try{localStorage.setItem('offertestraat.bevindingen',JSON.stringify(FB.items));}catch(e){}}
+function fbSaveLocal(){try{localStorage.setItem('offertestraat.accountancy.bevindingen',JSON.stringify(FB.items));}catch(e){}}
 async function fbLoad(manual){
   try{
     if(FB.db){const snap=await FB.db.collection('bevindingen').get();FB.items=snap.docs.map(d=>Object.assign({id:d.id},d.data()));FB.mode='Gedeelde lijst: alle testers zien dezelfde meldingen';}
-    else{let raw=null;try{raw=localStorage.getItem('offertestraat.bevindingen');}catch(e){}FB.items=raw?JSON.parse(raw):[];FB.mode='Lokaal opgeslagen in deze browser (geen gedeelde lijst beschikbaar)';}
+    else{let raw=null;try{raw=localStorage.getItem('offertestraat.accountancy.bevindingen');}catch(e){}FB.items=raw?JSON.parse(raw):[];FB.mode='Lokaal opgeslagen in deze browser (geen gedeelde lijst beschikbaar)';}
   }catch(e){FB.mode='Gedeelde lijst niet bereikbaar, probeer later opnieuw';}
   FB.loaded=true;fbRender();fbBadge();if(manual)toast('Bevindingen ververst');
 }
@@ -1977,7 +1977,7 @@ async function fbLoad(manual){
 function fbBadge(){const n=FB.items.filter(i=>(i.status||'Nieuw')==='Nieuw').length;const b=document.getElementById('fbNavCount');if(b){b.textContent=n;b.style.display=n?'':'none';}}
 function fbOpen(){
   const ctx=fbContext(),pg=fbPage();FB.draft={scherm:pg,lead:ctx.lead,klant:ctx.klant,rol:USER.rol+(USER.scope==='vestiging'?' · '+USER.vestiging:'')};
-  let naam='';try{naam=localStorage.getItem('offertestraat.tester')||'';}catch(e){}
+  let naam='';try{naam=localStorage.getItem('offertestraat.accountancy.tester')||'';}catch(e){}
   if(!naam&&FB.me&&FB.me.name)naam=FB.me.name;
   const box=document.getElementById('fbBox');
   box.innerHTML='<h2>Bevinding melden</h2><div class="cellsub">Eén onderwerp per melding. Kijk eerst bij Testbevindingen of het al gemeld is.</div>'+
@@ -1996,7 +1996,7 @@ function fbClose(){document.getElementById('fbModal').classList.remove('open');}
 async function fbSubmit(){
   const naam=document.getElementById('fbNaam').value.trim(),wat=document.getElementById('fbWat').value.trim();
   if(!naam||!wat){toast('Vul je naam en "Wat zie je?" in');return;}
-  try{localStorage.setItem('offertestraat.tester',naam);}catch(e){}
+  try{localStorage.setItem('offertestraat.accountancy.tester',naam);}catch(e){}
   const btn=document.getElementById('fbSend');btn.disabled=true;btn.textContent='Versturen…';
   if(FB.db)await fbLoad(false);
   const nr=FB.items.reduce((m,i)=>Math.max(m,+i.nr||0),0)+1;

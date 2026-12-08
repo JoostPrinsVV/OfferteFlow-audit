@@ -5,38 +5,54 @@ calculatie en offerte naar opdrachtbevestiging en onboarding. Statische webapp
 (HTML/CSS/JavaScript, geen build-stap). Overgenomen uit het Claude-artifact
 "OfferteStraat — Visser & Visser".
 
+Er is een omgeving per discipline:
+
+| Omgeving | Status |
+| --- | --- |
+| `accountancy/` | De OfferteStraat zoals overgenomen uit het artifact |
+| `audit/` | Startte als kopie; wordt doorontwikkeld voor Audit |
+
+De startpagina (`index.html`) laat je kiezen. In elke omgeving brengt
+"Andere discipline" in de sidebar je terug.
+
 ## Lokaal draaien
 
 ```powershell
 node tools/serve.mjs 8080
 ```
 
-Open daarna http://localhost:8080. Direct `index.html` openen werkt meestal ook,
-maar een lokale server is betrouwbaarder.
+Open daarna http://localhost:8080. Gebruik de lokale server: de omgevingen
+laden gedeelde bestanden uit `shared/`.
 
 ## Structuur
 
 | Pad | Inhoud |
 | --- | --- |
-| `index.html` | Opmaak van alle schermen |
-| `css/app.css` | Styling (huisstijlkleuren als CSS-variabelen in `:root`) |
-| `js/app.js` | Alle applicatielogica |
-| `js/vva-assets.js` | Huisstijl-assets uit het VV013-template (afbeeldingen/SVG als data-URI's, object `VVA`) |
-| `js/vv-serif-font.js` | Laadt het VV Serif-font en huisstijlvormen |
-| `fonts/` | IBM Plex Sans (OFL-licentie, zie `IBM-Plex-LICENSE.txt`) |
-| `assets/logo-vv.png` | Logo in de sidebar |
-| `tools/split-artifact.mjs` | Splitst een gedownloade artifact-HTML opnieuw op in deze bestanden |
+| `index.html` | Startpagina: keuze van discipline |
+| `<discipline>/index.html` | Opmaak van alle schermen van die omgeving |
+| `<discipline>/css/app.css` | Styling (huisstijlkleuren als CSS-variabelen in `:root`) |
+| `<discipline>/js/app.js` | Applicatielogica van die omgeving |
+| `shared/js/vva-assets.js` | Huisstijl-assets uit het VV013-template (afbeeldingen/SVG als data-URI's, object `VVA`) |
+| `shared/js/vv-serif-font.js` | Laadt het VV Serif-font en huisstijlvormen |
+| `shared/fonts/` | IBM Plex Sans (OFL-licentie, zie `IBM-Plex-LICENSE.txt`) |
+| `shared/assets/logo-vv.png` | Logo |
+| `tools/split-artifact.mjs` | Splitst een gedownloade artifact-HTML op in een omgeving |
 | `tools/serve.mjs` | Minimale lokale webserver |
+
+Lokaal opgeslagen gegevens (calculaties, testbevindingen, testernaam) hebben per
+omgeving een eigen sleutel, bijvoorbeeld `offertestraat.audit.calculaties`.
 
 ## Opnieuw importeren uit het artifact
 
-Download de artifact-HTML en draai:
+Download de artifact-HTML en draai, per discipline:
 
 ```powershell
-node tools/split-artifact.mjs pad\naar\download.html
+node tools/split-artifact.mjs pad\naar\download.html accountancy
 ```
 
-Dit overschrijft `index.html`, `css/`, `js/`, `fonts/ibm-plex-sans-*.woff2` en `assets/logo-vv.png`.
+Dit overschrijft de bestanden van die discipline en `shared/`. Doe dit niet
+meer voor `audit/` zodra die omgeving is doorontwikkeld, want dan gaan die
+wijzigingen verloren.
 
-> Let op: VV Serif, het logo en de foto's in `js/vva-assets.js` zijn huisstijlmateriaal
-> van Visser & Visser. Houd deze repository privé.
+> Let op: VV Serif, het logo en de foto's in `shared/js/vva-assets.js` zijn
+> huisstijlmateriaal van Visser & Visser. Houd deze repository privé.
