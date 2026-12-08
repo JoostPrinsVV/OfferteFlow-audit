@@ -862,7 +862,7 @@ function calcUpdate(){
   let h=grp('Accountants B.V.',[R.adm.length&&row('Administratie ('+R.adm.length+')',R.admTot),R.sam.length&&row('Samenstellen jaarrekening'+(R.sam.length>1?'en ('+R.sam.length+')':''),R.samTot)]);
   h+=grp('Belastingadviseurs B.V.',[R.vpb.length&&row('Aangifte VPB ('+R.vpb.length+')',R.vpbTot),R.ib.length&&row('Aangifte IB ('+R.ib.length+')',R.ibTot),R.fovTot&&row('Overige fiscale producten',R.fovTot)]);
   h+=grp('Salaris &amp; HR B.V.',[R.sal.some(s=>!s.dga)&&row('Salarisverwerking stroken',R.salStr),R.salDga&&row('DGA-verwerking',R.salDga)]);
-  h+=grp('Audit &amp; Assurance B.V.',[R.aud.on&&row(({wettelijk:'Wettelijke controle',vrijwillig:'Vrijwillige controle',beoordeling:'Beoordelingsopdracht'}[CALC.audit.soort])+' '+hx(CALC.audit.boekjaar),R.aud.base)]);
+  h+=grp('Audit &amp; Assurance B.V.',[R.aud.on&&row(audSoortLabel(CALC.audit)+' '+hx(CALC.audit.boekjaar),R.aud.base)]);
   if(!h)h='<div class="cempty">Nog geen diensten aangevinkt bij de entiteiten.</div>';
   if(R.ovJaar)h+='<div class="sumgrp"><div class="sg-t">Overige dienstverlening</div>'+R.ov.filter(x=>x.o.freq==='jaar').map(x=>row(esc(x.o.oms||'Overig'),x.a)).join('')+'</div>';
   h+='<div class="sumtot"><div class="st-r big"><span>Totaal per jaar</span><span>'+eur(R.jaar)+'</span></div><div class="st-r"><span>Per maand</span><span>'+eur(R.maand)+'</span></div><div class="st-r" style="border-top:1px solid rgba(255,255,255,.18);margin-top:6px;padding-top:7px"><span>Eenmalige opstartkosten</span><span>'+eur(R.een.netto)+'</span></div>'+(R.een.korting?'<div class="st-r" style="font-size:11.5px"><span>na '+nl(C.een.korting)+'% investeringskorting ('+eur(R.een.korting)+')</span><span></span></div>':'')+'</div>';
@@ -886,7 +886,7 @@ function calcUitgangspunten(R){
   if(R.vpb.length||R.ib.length)u.push('Fiscale aangiften incl. controle aanslagen en uitstelregeling.');
   R.sal.filter(s=>!s.dga).forEach(s=>u.push('Salarisadministratie '+esc(s.e.naam)+': '+s.n+' stroken per periode, '+(C.sal.periodes===13?'4-wekenverloning':'maandverloning')+' via '+STAFFEL[C.sal.pakket].t+'.'));
   if(R.een.korting)u.push(nl(C.een.korting)+'% van de eenmalige opstartkosten ('+eur(R.een.korting)+') nemen wij voor onze rekening'+(C.een.motivatie?': '+esc(C.een.motivatie).toLowerCase():'')+'.');
-  if(R.aud&&R.aud.on){const A=CALC.audit;u.push('Controleopdracht ('+({wettelijk:'wettelijke controle',vrijwillig:'vrijwillige controle',beoordeling:'beoordelingsopdracht'}[A.soort])+(R.aud.ents.length?', '+esc(R.aud.ents.join(', ')):'')+(A.object?', '+esc(A.object):'')+') boekjaar '+esc(A.boekjaar)+': circa '+nl(R.aud.uren,0)+' uur.'+(A.kk?' Inclusief '+nl(A.kk)+'% kantoorkosten.':'')+(A.eerste&&A.init?' Eerste controlejaar: '+nl(A.init)+'% initiële kosten.':''));}
+  if(R.aud&&R.aud.on){const A=CALC.audit;u.push('Controleopdracht ('+audSoortLabel(A,1)+(R.aud.ents.length?', '+esc(R.aud.ents.join(', ')):'')+(A.object?', '+esc(A.object):'')+') boekjaar '+esc(A.boekjaar)+', '+(AUD_GAAP[A.gaap]||'')+(A.structuur==='groep'?', groepscontrole'+(+A.comp>0?' met '+nl(A.comp,0)+' componenten':''):'')+(A.intl?', internationale componenten'+(A.landen?' ('+esc(A.landen)+')':''):'')+(A.model==='waarde'?': vaste prijs op basis van scope en waarde (interne begroting circa '+nl(R.aud.uren,0)+' uur).':': circa '+nl(R.aud.uren,0)+' uur.')+(A.kk?' Inclusief '+nl(A.kk)+'% kantoorkosten.':'')+(A.eerste&&A.init?' Eerste controlejaar: '+nl(A.init)+'% initiële kosten.':''));}
   const x=(document.getElementById('calcUpExtra')||{}).value;
   if(x&&x.trim())x.trim().split('\n').forEach(l=>l.trim()&&u.push(esc(l.trim())));
   return u;
@@ -987,7 +987,7 @@ function ocModules(R){
     mods.push({key:'fisc',t:'Fiscale aangiften',p:PIJLERS[0],wat:'Wij verzorgen '+[R.vpb.length?'de aangifte'+(R.vpb.length>1?'n':'')+' vennootschapsbelasting'+(fe?' voor de fiscale eenheid met '+fe.naam+' aan het hoofd':''):'',R.ib.length?'de aangifte'+(R.ib.length>1?'n':'')+' inkomstenbelasting'+(R.ib.some(i=>i.p.naam)?' voor '+R.ib.map(i=>i.p.naam).filter(Boolean).join(' en '):''):''].filter(Boolean).join(' en ')+', inclusief controle van de aanslagen en de uitstelregeling.'});}
   if(R.sal.length){const st=R.sal.filter(s=>!s.dga),n=st.reduce((a,b)=>a+b.n,0);
     mods.push({key:'sal',t:'Salarisadministratie',p:PIJLERS[0],wat:(n?'Salarisverwerking voor '+n+' medewerkers per periode':'Verloning van de DGA')+(st.length&&R.salDga?' en de DGA-verloning in '+R.sal.filter(s=>s.dga).map(s=>s.e.naam).join(' en '):'')+', inclusief de aangiften loonheffingen en de journaalposten voor de administratie.'});}
-  if(R.aud&&R.aud.on){const A=C.audit;mods.push({key:'aud',t:({wettelijk:'Wettelijke controle',vrijwillig:'Vrijwillige controle',beoordeling:'Beoordelingsopdracht'}[A.soort])+' '+A.boekjaar,p:PIJLERS[0],wat:'Audit & Assurance voert de '+({wettelijk:'wettelijke controle',vrijwillig:'vrijwillige controle',beoordeling:'beoordelingsopdracht'}[A.soort])+' uit'+(R.aud.ents.length?' voor '+R.aud.ents.join(', '):'')+(A.object?' ('+A.object+')':'')+': van planning en risicoanalyse, via interim- en jaareindecontrole, tot accountantsverslag en eindbespreking.'});}
+  if(R.aud&&R.aud.on){const A=C.audit;mods.push({key:'aud',t:audSoortLabel(A)+' '+A.boekjaar,p:PIJLERS[0],wat:'Audit & Assurance voert de '+audSoortLabel(A,1)+' uit'+(R.aud.ents.length?' voor '+R.aud.ents.join(', '):'')+(A.object?' ('+A.object+')':'')+(A.gaap==='ifrs'?', opgesteld onder IFRS':'')+(A.structuur==='groep'?', als groepscontrole'+(A.intl?' met internationale componenten':''):'')+': van planning en risicoanalyse, via interim- en jaareindecontrole, tot accountantsverslag en eindbespreking.'});}
   C.overig.filter(o=>o.freq==='jaar'&&o.oms).forEach(o=>mods.push({key:'ov'+o.id,t:o.oms.replace(/\s*\(optioneel\)/i,''),p:DISC_PIJLER[o.disc]||PIJLERS[0],wat:''}));
   (C.menukaart||[]).filter(id=>id.startsWith('a-')&&!(id==='a-aud'&&R.aud&&R.aud.on)).forEach(id=>{const k=kaart.aanvullend.find(x=>x.id===id);if(k)mods.push({key:'mk'+id,t:k.t,p:PIJLER_MENU[id],wat:k.s,extra:'menukaart'});});
   OFF.extraMods.forEach(m=>mods.push({key:m.key,t:F('m_'+m.key+'_titel')||m.t,p:F('m_'+m.key+'_pijler')||m.p,wat:m.wat,custom:true}));
@@ -1395,6 +1395,7 @@ function renderBeheer(){
     const C=calcDefaults();
     h+='<div class="card card-pad"><div class="card-title" style="margin-bottom:12px"><span class="dot"></span> Standaardwaarden voor nieuwe calculaties (tarievenkaart 2026)</div><div class="cset">'+Object.keys(ROLLEN).map(k=>'<div class="field"><label>'+ROLLEN[k]+'</label><input value="'+C.rates[k]+'" onchange="TARIEF_DEF.rates.'+k+'=+this.value.replace(\',\',\'.\')"></div>').join('')+
      '<div class="field"><label>Opslag administratie (%)</label><input value="'+C.set.opslagAdm+'" onchange="TARIEF_DEF.set.opslagAdm=+this.value"></div><div class="field"><label>Opslag samenstellen (%)</label><input value="'+C.set.opslagSam+'" onchange="TARIEF_DEF.set.opslagSam=+this.value"></div><div class="field"><label>Prijsindexatie volgend jaar (%)</label><input value="5"></div></div><div class="chint" style="margin-top:8px">Wijzigingen gelden voor nieuwe calculaties; lopende offertes houden hun prijspeil.</div></div>';
+    h+=audBeheerHTML();
   }else if(BEHEER_TAB==='opschonen'){
     const items=[['Leads zonder activiteit > 6 maanden',7,'Archiveren'],['Concept-offertes ouder dan 90 dagen',4,'Archiveren'],['Klantomgevingen met verlopen toegang',3,'Toegang intrekken'],['Afgewezen offertes ouder dan 2 jaar (bewaartermijn)',11,'Verwijderen'],['Dubbele prospects (zelfde KvK-nummer)',2,'Samenvoegen']];
     h+='<div class="card tablecard"><table><thead><tr><th>Controle</th><th>Aantal</th><th></th></tr></thead><tbody>'+items.map((it,i)=>'<tr id="ops-'+i+'"><td>'+it[0]+'</td><td><b>'+it[1]+'</b></td><td style="text-align:right"><button class="btn btn-ghost" style="padding:6px 12px" onclick="this.closest(\'tr\').querySelector(\'b\').textContent=\'0\';this.disabled=true;this.textContent=\'Gedaan\';AUDIT.unshift({d:new Date(),wie:USER.naam,wat:\''+it[2]+': '+it[0].replace(/\'/g,'')+'\'});toast(\''+it[2]+' uitgevoerd\')">'+it[2]+'</button></td></tr>').join('')+'</tbody></table></div><div class="chint" style="margin-top:8px">Demodata. Elke actie wordt vastgelegd in het logboek.</div>';
@@ -1784,9 +1785,12 @@ function demoSanitronicsRows(){
 }
 function ocOpenDemo(naam){if(STORE.items[naam]){stOpenConcept(naam);return;}const cs=document.getElementById('calcProspect');cs.value=naam;CALC=naam==='Sanitronics International'?calcDemoSanitronics():calcDemoPHI();renderCalc();ocBuild();go('offerte-concept');}
 
-/* ===== Audit & Assurance B.V. — begroting controleopdracht ===== */
-const AUD_ROLLEN={acc:'Accountant',man:'Manager',sr:'Senior assistent',as:'Assistent',jr:'Junior assistent'};
-const AUD_KORT={acc:'Acc',man:'Man',sr:'Sr',as:'Ass',jr:'Jr'};
+/* ===== Audit & Assurance B.V. — basiskeuzes, begroting en prijsmodel ===== */
+/* Instellingen (soorten, tarieven, value drivers) staan in js/audit-config.js */
+function audSoortLabel(A,lower){const t=A.soort==='assurance'&&A.assuranceOms?A.assuranceOms:AUD_SOORT[A.soort]||AUD_SOORT.wettelijk;return lower?t.charAt(0).toLowerCase()+t.slice(1):t;}
+function audVbRow(cat,g){return {cat,driver:'',score:0,gewicht:g||1,toelichting:'',randvoorwaarde:'',reviewer:''};}
+function audVbDefaults(){return Object.assign({},AUD_VB_PARAMS,{rows:AUD_VB_CATS.map(c=>audVbRow(c.cat,c.g))});}
+
 function audItem(t,sub,u){return {t,sub:sub||'',u:Object.assign({acc:0,man:0,sr:0,as:0,jr:0},u||{})};}
 function audTemplate(){ // o.b.v. Voorcalculatie 2026 (controleopdracht MKB), prijspeil 1-9-2026 t/m 31-8-2027
   return [
@@ -1803,31 +1807,178 @@ function audTemplate(){ // o.b.v. Voorcalculatie 2026 (controleopdracht MKB), pr
      audItem('Accountantsverslag','',{acc:2,man:2}),audItem('Eindbespreking directie / afdeling Finance & Control','',{acc:2,man:2})]}
   ];
 }
-function audDefaults(){return {on:false,soort:'wettelijk',object:'',boekjaar:'2027',rates:{acc:310,man:165,sr:115,as:105,jr:80},kk:0,init:0,eerste:true,fases:audTemplate()};}
-function audEnsure(){if(!CALC.audit)CALC.audit=audDefaults();return CALC.audit;}
+function audGroepFase(){ // structuur zonder uren: de uren begroot je zelf
+  return {t:'Groepscontrole',items:[audItem('Groepsplanning en scoping van componenten'),audItem('Instructies aan en afstemming met componentaccountants'),
+    audItem('Review werkzaamheden componenten'),audItem('Controle consolidatie en eliminaties')]};
+}
+function audDefaults(){return {on:false,taal:'nl',gaap:'nl',soort:'wettelijk',assuranceOms:'',object:'',boekjaar:'2027',eerste:true,
+  structuur:'enkel',comp:0,intl:false,landen:'',
+  model:'uren',vb:audVbDefaults(),prijsAfspraak:null,prijsMotivatie:'',
+  rates:Object.assign({},AUD_TARIEF_DEF),kk:0,init:0,fases:audTemplate()};}
+function audEnsure(){
+  if(!CALC.audit)CALC.audit=audDefaults();
+  const A=CALC.audit,d=audDefaults();
+  Object.keys(d).forEach(k=>{if(A[k]===undefined)A[k]=d[k];});           // oudere opgeslagen calculaties aanvullen
+  Object.keys(AUD_VB_PARAMS).forEach(k=>{if(A.vb[k]===undefined)A.vb[k]=AUD_VB_PARAMS[k];});
+  if(!Array.isArray(A.vb.rows))A.vb.rows=audVbDefaults().rows;
+  delete A.drivers;                                                        // vervangen door vb.rows
+  return A;
+}
+function audVbCompute(A){
+  const V=A.vb,rows=V.rows.map(r=>(+r.score||0)*(+r.gewicht||0));
+  const punten=rows.reduce((s,p)=>s+p,0),ruw=(+V.basisfee||0)+punten*(+V.puntwaarde||0);
+  const af=+V.afronding||0,model=af>0?Math.round(ruw/af)*af:ruw,band=(+V.band||0)/100;
+  return {rows,punten,ruw,model,lo:model*(1-band),hi:model*(1+band)};
+}
 function audCompute(){
   const A=audEnsure(),r=A.rates,out={},roles=Object.keys(AUD_ROLLEN);
   const tot={acc:0,man:0,sr:0,as:0,jr:0};let fee=0;
   const fases=A.fases.map((f,fi)=>{const ft={acc:0,man:0,sr:0,as:0,jr:0};let fa=0;
     f.items.forEach((it,ii)=>{const a=roles.reduce((s,k)=>s+(+it.u[k]||0)*(+r[k]||0),0);roles.forEach(k=>ft[k]+=(+it.u[k]||0));fa+=a;out['o-aud-'+fi+'-'+ii]=amt(a);});
     roles.forEach(k=>{tot[k]+=ft[k];out['o-audf-'+fi+'-'+k]=nl(ft[k],1);});out['o-audf-'+fi]=amt(fa);fee+=fa;return {t:f.t,uren:roles.reduce((s,k)=>s+ft[k],0),fee:fa};});
-  const uren=roles.reduce((s,k)=>s+tot[k],0),kk=fee*(+A.kk||0)/100,base=fee+kk,init=A.eerste?base*(+A.init||0)/100:0,initUren=A.eerste?uren*(+A.init||0)/100:0;
+  const uren=roles.reduce((s,k)=>s+tot[k],0),kk=fee*(+A.kk||0)/100,urenBase=fee+kk;
+  // standaardprijs: dezelfde uren tegen de centrale standaardtarieven (voor de afwijkingssignalering)
+  const stdFee=A.fases.reduce((s,f)=>s+f.items.reduce((t,it)=>t+roles.reduce((q,k)=>q+(+it.u[k]||0)*(+AUD_TARIEF_DEF[k]||0),0),0),0);
+  const vb=audVbCompute(A);
+  const afspraak=A.prijsAfspraak!=null&&A.prijsAfspraak!==''&&!isNaN(A.prijsAfspraak)?+A.prijsAfspraak:null;
+  const waardePrijs=afspraak!=null?afspraak:vb.model;
+  const binnenBand=waardePrijs>=vb.lo-0.5&&waardePrijs<=vb.hi+0.5;
+  const base=A.model==='waarde'?waardePrijs:urenBase;
+  const init=A.eerste?base*(+A.init||0)/100:0,initUren=A.eerste?uren*(+A.init||0)/100:0;
+  const sg=x=>(x>0?'+':x<0?'−':'');
   roles.forEach(k=>out['o-audt-'+k]=nl(tot[k],1));
-  out['o-audt']=amt(fee);out['o-audavg']=uren?amt(fee/uren):'—';out['o-audkk']=amt(kk);out['o-audbase']=amt(base);out['o-audinit']=amt(init);
+  out['o-audt']=amt(fee);out['o-audavg']=uren?amt(fee/uren):'—';out['o-audkk']=amt(kk);out['o-audurenbase']=amt(urenBase);out['o-audbase']=amt(base);out['o-audinit']=amt(init);
   out['o-auduren']=nl(uren,1)+' uur'+(A.eerste&&A.init?' · 1e jaar circa '+nl(uren+initUren,0)+' uur':'');
-  return {on:CALC.entities.some(e=>e.aud),ents:CALC.entities.filter(e=>e.aud).map(e=>e.naam||'Naamloze entiteit'),fases,tot,uren,fee,kk,base,init,initUren,avg:uren?fee/uren:0,out};
+  vb.rows.forEach((p,i)=>out['o-vbp-'+i]=sg(p)+nl(Math.abs(p),0));
+  out['o-vbpunten']=sg(vb.punten)+nl(Math.abs(vb.punten),0)+' punten';
+  out['o-vbruw']=amt(vb.ruw);out['o-vbmodel']=amt(vb.model);out['o-vbband']=amt(vb.lo)+' – '+amt(vb.hi);
+  out['o-vbstatus']=afspraak==null?'Modelprijs':(binnenBand?'Binnen bandbreedte':'Buiten bandbreedte: directiegoedkeuring');
+  out['o-audeff']=uren?amt(base/uren):'—';
+  out['o-audverschil']=urenBase?(sg(base-urenBase)+amt(Math.abs(base-urenBase))+' ('+sg(base-urenBase)+nl(Math.abs((base/urenBase-1)*100),1)+'%)'):'—';
+  out['o-audmodel']=A.model==='waarde'?'Value based':'Uren × tarief';
+  return {on:CALC.entities.some(e=>e.aud),ents:CALC.entities.filter(e=>e.aud).map(e=>e.naam||'Naamloze entiteit'),fases,tot,uren,fee,kk,urenBase,stdFee,vb,waardePrijs,afspraak,binnenBand,base,init,initUren,avg:uren?fee/uren:0,out};
 }
+
+/* Signalering: afwijkende tarieven, prijs, onderbouwing en scope. */
+function audSignals(){
+  const A=audEnsure(),R=audCompute(),s=[];
+  if(A.model==='uren'){
+    Object.keys(AUD_ROLLEN).forEach(k=>{const v=+A.rates[k]||0,d=AUD_TARIEF_DEF[k];
+      if(v!==d)s.push({lvl:'tarief',t:'Tarief '+AUD_ROLLEN[k].toLowerCase()+' '+eur0(v)+' wijkt af van het standaardtarief '+eur0(d)+' ('+(v>d?'+':'−')+nl(Math.abs((v/d-1)*100),1)+'%).'});});
+    if(R.uren&&Math.abs(R.fee-R.stdFee)>0.5)s.push({lvl:'tarief',t:'Door afwijkende tarieven is de urenbegroting '+eur0(Math.abs(R.fee-R.stdFee))+(R.fee<R.stdFee?' lager':' hoger')+' dan tegen standaardtarieven.'});
+  }
+  if(A.model==='waarde'){
+    const V=A.vb,rows=V.rows,naam=r=>r.cat+(r.driver?' ('+r.driver+')':'');
+    const zonderFeit=rows.filter(r=>+r.score&&!String(r.toelichting||'').trim()),zonderRv=rows.filter(r=>+r.score&&!String(r.randvoorwaarde||'').trim());
+    if(zonderFeit.length)s.push({lvl:'onderbouwing',t:'Score zonder toelichting of bewijs bij: '+zonderFeit.map(naam).join(', ')+'.'});
+    if(zonderRv.length)s.push({lvl:'onderbouwing',t:'Score zonder randvoorwaarde bij: '+zonderRv.map(naam).join(', ')+'.'});
+    const kern=rows.filter(r=>+r.gewicht===3&&+r.score&&!String(r.reviewer||'').trim());
+    if(kern.length)s.push({lvl:'review',t:'Kernfactor (gewicht 3) zonder partnerbeoordeling: '+kern.map(naam).join(', ')+'.'});
+    const p1=rows.reduce((t,r)=>t+(+r.gewicht===1?(+r.score||0):0),0);
+    if(R.vb.punten&&Math.abs(p1)>Math.abs(R.vb.punten)/2&&Math.abs(p1)>=2)s.push({lvl:'review',t:'Secundaire factoren (gewicht 1) bepalen meer dan de helft van de punten; die mogen niet zelfstandig domineren.'});
+    if(R.afspraak!=null&&!R.binnenBand)s.push({lvl:'prijs',t:'Afgesproken prijs '+eur0(R.afspraak)+' ligt buiten de governance-bandbreedte ('+eur0(R.vb.lo)+' – '+eur0(R.vb.hi)+'): directiegoedkeuring vereist.'});
+    if(R.afspraak!=null&&Math.abs(R.afspraak-R.vb.model)>0.5&&!String(A.prijsMotivatie||'').trim())s.push({lvl:'prijs',t:'Afgesproken prijs wijkt af van de modelprijs '+eur0(R.vb.model)+': vul de commerciële motivatie in.'});
+    if(R.uren&&R.base<R.urenBase)s.push({lvl:'intern',t:'De prijs ligt '+eur0(R.urenBase-R.base)+' onder de interne urenbegroting (effectief '+eur0(R.base/R.uren)+' per uur tegen gemiddeld '+eur0(R.urenBase/R.uren)+').'});
+    if(A.eerste&&+A.init>0)s.push({lvl:'prijs',t:'Eerste jaar is al een waardedrijver; initiële kosten van '+nl(A.init)+'% tellen dan dubbel.'});
+  }
+  if(A.structuur==='groep'&&!(+A.comp>0))s.push({lvl:'scope',t:'Groepscontrole zonder aantal componenten: vul het aantal (significante) componenten in.'});
+  if(A.structuur==='groep'&&!A.fases.some(f=>/groep/i.test(f.t)))s.push({lvl:'scope',t:'Groepscontrole gekozen, maar de urenbegroting heeft geen fase voor groepswerkzaamheden.'});
+  if(A.intl&&!String(A.landen||'').trim())s.push({lvl:'scope',t:'Internationale componenten aangevinkt: vermeld de landen of componentaccountants.'});
+  if(A.model==='uren'&&A.eerste&&!(+A.init>0))s.push({lvl:'scope',t:'Eerstejaarsopdracht zonder initiële kosten (dossieropzet, overdracht, beginbalans).'});
+  if(A.soort==='assurance'&&!String(A.assuranceOms||'').trim())s.push({lvl:'scope',t:'Overige assurance-opdracht: omschrijf het onderwerp (bijv. subsidieverantwoording, ISAE 3402).'});
+  if(A.gaap==='ifrs'&&A.soort==='beoordeling')s.push({lvl:'scope',t:'Beoordelingsopdracht onder IFRS: controleer of dit aansluit bij de vraag van de klant.'});
+  return s;
+}
+function audSignalHTML(){
+  const s=audSignals();if(!s.length)return '<div class="aud-ok">Geen signaleringen: tarieven, onderbouwing en scope zijn in orde.</div>';
+  const lab={tarief:'Tarief',prijs:'Prijs',scope:'Scope',onderbouwing:'Bewijs',review:'Review',intern:'Intern'};
+  return '<div class="cwarn aud-sig"><b>'+s.length+' signalering'+(s.length>1?'en':'')+' voor de review door de verantwoordelijk accountant</b><ul>'+s.map(x=>'<li><span class="aud-lvl">'+lab[x.lvl]+'</span> '+hx(x.t)+'</li>').join('')+'</ul></div>';
+}
+function audSignalUpdate(){
+  const el=document.getElementById('audSig');if(el)el.innerHTML=audSignalHTML();
+  const A=CALC.audit;if(!A)return;
+  Object.keys(AUD_ROLLEN).forEach(k=>{const i=document.querySelector('[data-p="audit.rates.'+k+'"]');if(i)i.classList.toggle('cdev',(+A.rates[k]||0)!==AUD_TARIEF_DEF[k]);});
+  const st=document.getElementById('o-vbstatus');if(st)st.classList.toggle('aud-buiten',/Buiten/.test(st.textContent));
+}
+var _cuAud=calcUpdate;calcUpdate=function(){_cuAud();audSignalUpdate();};
+
+/* Suggestie (placeholder) voor de omschrijving van een drijver op basis van de basiskeuzes */
+function audVbPlaceholder(A,cat){
+  return ({'Markt en verplichting':audSoortLabel(A),'Structuur':A.structuur==='groep'?'Groepscontrole'+(+A.comp>0?', '+A.comp+' componenten':''):'Enkelvoudige jaarrekening',
+    'Geografie':A.intl?(A.landen||'Internationale componenten'):'Alleen Nederland','Eerste jaar':A.eerste?'Eerstejaarsopdracht':'Terugkerende opdracht',
+    'Verslaggeving':AUD_GAAP[A.gaap]})[cat]||'Concrete drijver bij deze klant';
+}
+function audSeg(path,vals,cur,fmt){return '<div class="aud-lv">'+vals.map(v=>'<label class="'+(+v===+cur?'on':'')+'"><input type="radio" data-p="'+path+'" data-t="n" value="'+v+'"'+(+v===+cur?' checked':'')+' onchange="cv(this,1)">'+(fmt?fmt(v):v)+'</label>').join('')+'</div>';}
+function audVbHTML(A){
+  const V=A.vb,sg=v=>(v>0?'+'+v:v<0?'−'+Math.abs(v):'0');
+  let h='<div class="csub">Value based pricing <span class="ctag prod">prijsanker, geen automatische offerte</span></div>';
+  h+='<div class="cset" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+
+    '<div class="field"><label>Basisfee</label>'+inp('audit.vb.basisfee',V.basisfee)+'</div>'+
+    '<div class="field"><label>Waarde per gewogen punt</label>'+inp('audit.vb.puntwaarde',V.puntwaarde)+'</div>'+
+    '<div class="field"><label>Afronding op</label>'+inp('audit.vb.afronding',V.afronding)+'</div>'+
+    '<div class="field"><label>Governance-bandbreedte (%)</label>'+inp('audit.vb.band',V.band)+'</div></div>';
+  h+='<table class="ctable aud-vb"><thead><tr><th>Categorie en value driver</th><th>Score</th><th>Gewicht</th><th class="r">Punten</th><th></th></tr></thead><tbody>';
+  V.rows.forEach((r,i)=>{const p='audit.vb.rows.'+i,c=AUD_VB_CATS.find(x=>x.cat===r.cat),actief=+r.score!==0;
+    h+='<tr class="vb-main'+(actief?' act':'')+'"><td><div class="vb-cat">'+hx(r.cat)+(+r.gewicht===3?' <span class="vb-kern" title="Kernfactor: verplichte partnerbeoordeling">kern</span>':'')+'</div>'+inp(p+'.driver',r.driver,'','s',' placeholder="'+esc(audVbPlaceholder(A,r.cat))+'"')+(c?'<div class="chint">'+hx(c.hint)+'</div>':'')+'</td>'+
+      '<td>'+audSeg(p+'.score',[-2,-1,0,1,2],r.score,sg)+'</td><td>'+audSeg(p+'.gewicht',[1,2,3],r.gewicht)+'</td><td class="r"><b id="o-vbp-'+i+'"></b></td>'+
+      '<td class="r"><button class="cdel" title="Drijver verwijderen" onclick="audVbDel('+i+')">&times;</button></td></tr>';
+    if(actief)h+='<tr class="vb-sub"><td colspan="5"><div class="vb-grid">'+
+      '<div class="field"><label>Toelichting / bewijs'+(Math.abs(+r.score)===2?' <span class="req">objectief bewijs vereist</span>':'')+'</label>'+inp(p+'.toelichting',r.toelichting,'','s',' placeholder="Feit dat de score onderbouwt"')+'</div>'+
+      '<div class="field"><label>Randvoorwaarde</label>'+inp(p+'.randvoorwaarde',r.randvoorwaarde,'','s',' placeholder="Waaronder geldt deze score?"')+'</div>'+
+      '<div class="field"><label>Reviewer'+(+r.gewicht===3?' <span class="req">partner</span>':'')+'</label>'+inp(p+'.reviewer',r.reviewer,'','s',' placeholder="Bijv. RvB of partner"')+'</div></div></td></tr>';
+  });
+  h+='</tbody></table><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><select class="cin" id="vbAddCat" style="width:auto">'+AUD_VB_CATS.map(c=>'<option>'+hx(c.cat)+'</option>').join('')+'</select><button class="cadd" onclick="audVbAdd()">+ Value driver</button></div>';
+  h+='<details class="vb-guide"><summary>Score guidance en governance</summary>'+
+    '<table class="ctable"><thead><tr><th>Score</th><th>Betekenis</th><th>Prijsdruk</th><th>Voorbeeld</th><th>Vereiste onderbouwing</th></tr></thead><tbody>'+AUD_VB_SCORES.map(x=>'<tr><td><b>'+sg(x.s)+'</b></td><td>'+hx(x.t)+'</td><td>'+hx(x.druk)+'</td><td>'+hx(x.vb)+'</td><td>'+hx(x.eis)+'</td></tr>').join('')+'</tbody></table>'+
+    '<table class="ctable" style="margin-top:10px"><thead><tr><th>Gewicht</th><th>Gebruik</th><th>Voorbeeld</th><th>Governance</th></tr></thead><tbody>'+AUD_VB_GEWICHTEN.map(x=>'<tr><td><b>'+x.g+'</b></td><td>'+hx(x.t)+'</td><td>'+hx(x.vb)+'</td><td>'+hx(x.gov)+'</td></tr>').join('')+'</tbody></table>'+
+    '<ol class="vb-regels">'+AUD_VB_REGELS.map(t=>'<li>'+hx(t)+'</li>').join('')+'</ol></details>';
+  h+='<div class="cfoot"><div class="cline"><span>Totaal gewogen punten</span><span id="o-vbpunten"></span></div><div class="cline"><span>Ruwe prijs (basisfee + punten × waarde)</span><span id="o-vbruw"></span></div>'+
+    '<div class="cline"><span><b style="color:var(--navy)">Modelprijs afgerond</b></span><span id="o-vbmodel"></span></div><div class="cline"><span>Governance-bandbreedte</span><span id="o-vbband"></span></div></div>';
+  h+='<div class="cset" style="margin-top:12px"><div class="field"><label>Afgesproken prijs (optioneel)</label>'+inp('audit.prijsAfspraak',A.prijsAfspraak==null?'':A.prijsAfspraak,'','n0',' placeholder="Leeg = modelprijs"')+'</div>'+
+    '<div class="field" style="grid-column:span 2"><label>Commerciële motivatie afwijking</label>'+inp('audit.prijsMotivatie',A.prijsMotivatie,'','s',' placeholder="Waarom wijkt de prijs af van de modelprijs?"')+'</div></div>';
+  return h;
+}
+function audVbAdd(){const cat=document.getElementById('vbAddCat').value,c=AUD_VB_CATS.find(x=>x.cat===cat);const A=audEnsure();
+  let at=A.vb.rows.map(r=>r.cat).lastIndexOf(cat);at=at<0?A.vb.rows.length:at+1;A.vb.rows.splice(at,0,audVbRow(cat,c?c.g:1));renderCalc();}
+function audVbDel(i){const A=audEnsure(),r=A.vb.rows[i];if((+r.score||r.toelichting||r.driver)&&!confirm('Deze value driver verwijderen?'))return;A.vb.rows.splice(i,1);renderCalc();}
+
 function renderAudit(){
   const el=document.getElementById('calcAud');if(!el)return;
   const A=audEnsure(),roles=Object.keys(AUD_ROLLEN);
   const auds=CALC.entities.filter(e=>e.aud);
   if(!auds.length){el.innerHTML='<div class="cempty">Geen entiteit met audit — vink "Audit" aan bij de klantstructuur voor de entiteit(en) die gecontroleerd worden.</div>';return;}
   let h='<div class="cbox"><div class="cline" style="padding:0"><span>Te controleren</span><span>'+auds.map(e=>esc(e.naam||'Naamloze entiteit')).join(', ')+'</span></div></div>';
-  h+='<div class="cset" style="margin-bottom:10px"><div class="field"><label>Soort opdracht</label>'+sel('audit.soort',{wettelijk:'Wettelijke controle',vrijwillig:'Vrijwillige controle',beoordeling:'Beoordelingsopdracht'},A.soort)+'</div>'+
-    '<div class="field"><label>Toelichting controleobject (optioneel)</label>'+inp('audit.object',A.object,'','s',' placeholder="Bijv. geconsolideerde jaarrekening" onchange="calcUpdate()"')+'</div>'+
-    '<div class="field"><label>Boekjaar</label>'+inp('audit.boekjaar',A.boekjaar,'','s')+'</div></div>';
-  h+='<div class="csub">Uurtarieven Audit &amp; Assurance <span class="ctag uren">eigen tarieven</span></div><div class="cset" style="grid-template-columns:repeat(5,1fr)">'+roles.map(k=>'<div class="field"><label>'+AUD_ROLLEN[k]+'</label>'+inp('audit.rates.'+k,A.rates[k])+'</div>').join('')+'</div>';
-  h+='<div class="csub">Begroting per fase '+TAG.uren+'<button class="cadd" style="margin-left:auto" onclick="audLoadTemplate()">Standaardbegroting laden</button></div>';
+
+  // 1. Basiskeuzes
+  h+='<div class="csub">Basiskeuzes opdracht</div>';
+  h+='<div class="cset" style="margin-bottom:10px">'+
+    '<div class="field"><label>Soort opdracht</label>'+sel('audit.soort',AUD_SOORT,A.soort)+'</div>'+
+    (A.soort==='assurance'?'<div class="field"><label>Onderwerp assurance-opdracht</label>'+inp('audit.assuranceOms',A.assuranceOms,'','s',' placeholder="Bijv. subsidieverantwoording, ISAE 3402"')+'</div>':'')+
+    '<div class="field"><label>Verslaggevingsstelsel</label>'+sel('audit.gaap',AUD_GAAP,A.gaap)+'</div>'+
+    '<div class="field"><label>Taal offerte en rapportage</label>'+sel('audit.taal',AUD_TAAL,A.taal)+(A.taal==='en'?'<div class="hint">Engelse offerteteksten volgen in een volgende stap; de keuze wordt al vastgelegd.</div>':'')+'</div>'+
+    '<div class="field"><label>Eerstejaars of terugkerend</label>'+sel('audit.eerste',{1:'Eerstejaarsopdracht',0:'Terugkerende opdracht'},A.eerste?1:0,'n')+'</div>'+
+    '<div class="field"><label>Boekjaar</label>'+inp('audit.boekjaar',A.boekjaar,'','s')+'</div>'+
+    '<div class="field"><label>Toelichting controleobject (optioneel)</label>'+inp('audit.object',A.object,'','s',' placeholder="Bijv. geconsolideerde jaarrekening"')+'</div>'+
+    '<div class="field"><label>Structuur</label>'+sel('audit.structuur',AUD_STRUCTUUR,A.structuur)+'</div>'+
+    (A.structuur==='groep'?'<div class="field"><label>Aantal (significante) componenten</label>'+inp('audit.comp',A.comp)+'</div>':'')+
+    '<div class="field"><label>Internationale componenten</label>'+tog('audit.intl',A.intl,'Ja, er zijn buitenlandse onderdelen')+'</div>'+
+    (A.intl?'<div class="field"><label>Landen / componentaccountants</label>'+inp('audit.landen',A.landen,'','s',' placeholder="Bijv. Duitsland (eigen accountant), België"')+'</div>':'')+
+    '</div>';
+  if(A.structuur==='groep'&&!A.fases.some(f=>/groep/i.test(f.t)))h+='<div class="chint" style="margin:-4px 0 10px">Groepscontrole: <a style="cursor:pointer;text-decoration:underline" onclick="audAddGroepFase()">voeg een fase groepswerkzaamheden toe</a> en begroot daar de uren.</div>';
+
+  // 2. Prijsmodel
+  h+='<div class="csub">Prijsmodel</div><div class="aud-model">'+
+    [['uren','Uren × tarief','Prijs = urenbegroting tegen (eventueel afwijkende) tarieven.'],['waarde','Value based','Prijs = basisfee + gewogen value drivers. De urenbegroting blijft intern als onderlegger.']]
+     .map(([k,t,s])=>'<label class="aud-opt'+(A.model===k?' on':'')+'"><input type="radio" name="audModel" data-p="audit.model" data-t="s" value="'+k+'"'+(A.model===k?' checked':'')+' onchange="cv(this,1)"><b>'+t+'</b><span>'+s+'</span></label>').join('')+'</div>';
+
+  // 3. Value drivers (alleen bij value based)
+  if(A.model==='waarde')h+=audVbHTML(A);
+
+  // 4. Tarieven
+  h+='<div class="csub">'+(A.model==='waarde'?'Uurtarieven voor de interne begroting':'Uurtarieven Audit &amp; Assurance')+' <span class="ctag prod">standaard: tarievenkaart 2026</span><button class="cadd" style="margin-left:auto" onclick="audResetRates()">Standaardtarieven herstellen</button></div><div class="cset" style="grid-template-columns:repeat(5,1fr)">'+roles.map(k=>'<div class="field"><label>'+AUD_ROLLEN[k]+' <span class="aud-std">std '+eur0(AUD_TARIEF_DEF[k])+'</span></label>'+inp('audit.rates.'+k,A.rates[k],(+A.rates[k]||0)!==AUD_TARIEF_DEF[k]?'cdev':'')+'</div>').join('')+'</div>';
+
+  // 5. Urenbegroting
+  h+='<div class="csub">'+(A.model==='waarde'?'Interne urenbegroting (niet als prijsgrondslag naar de klant)':'Begroting per fase')+' '+TAG.uren+'<button class="cadd" style="margin-left:auto" onclick="audLoadTemplate()">Standaardbegroting laden</button></div>';
   h+='<table class="ctable aud"><thead><tr><th>Werkzaamheid</th>'+roles.map(k=>'<th class="r">'+AUD_KORT[k]+'</th>').join('')+'<th class="r">Bedrag</th><th></th></tr></thead><tbody>';
   A.fases.forEach((f,fi)=>{
     h+='<tr class="audf"><td><input class="cin" style="font-weight:700;color:var(--navy)" data-p="audit.fases.'+fi+'.t" data-t="s" value="'+esc(f.t)+'" oninput="cv(this)"></td>'+roles.map(k=>'<td class="r" id="o-audf-'+fi+'-'+k+'"></td>').join('')+'<td class="r" id="o-audf-'+fi+'"></td><td class="r"><button class="cdel" title="Fase verwijderen" onclick="audDel('+fi+')">&times;</button></td></tr>';
@@ -1838,15 +1989,35 @@ function renderAudit(){
   h+='<tr class="audt"><td>Totaal accountantscontrole</td>'+roles.map(k=>'<td class="r" id="o-audt-'+k+'"></td>').join('')+'<td class="r" id="o-audt"></td><td></td></tr></tbody></table>';
   h+='<button class="cadd" onclick="audAddFase()">+ Fase</button>';
   h+='<div class="cset" style="margin-top:14px"><div class="field"><label>Opslag kantoorkosten (%)</label>'+inp('audit.kk',A.kk)+'</div>'+
-    '<div class="field"><label>Eerste controlejaar</label>'+sel('audit.eerste',{1:'Ja — initiële kosten berekenen',0:'Nee'},A.eerste?1:0,'n')+'</div>'+
-    '<div class="field"><label>Initiële kosten 1e jaar (%)</label>'+inp('audit.init',A.init)+'<div class="hint">Dossieropzet, overdracht vorige accountant, beginbalans (doorgaans 15–25%)</div></div></div>';
-  h+='<div class="cfoot"><div class="cline"><span>Tijdsbesteding</span><span id="o-auduren"></span></div><div class="cline"><span>Gemiddeld tarief</span><span id="o-audavg"></span></div><div class="cline"><span>Kantoorkosten</span><span id="o-audkk"></span></div><div class="cline"><span><b style="color:var(--navy)">Basisprijs per jaar</b></span><span id="o-audbase"></span></div><div class="cline"><span>Initiële kosten eerste jaar (eenmalig)</span><span id="o-audinit"></span></div></div>';
+    (A.eerste?'<div class="field"><label>Initiële kosten 1e jaar (%)</label>'+inp('audit.init',A.init)+'<div class="hint">'+(A.model==='waarde'?'Bij value based zit het eerste jaar al in de drijvers; laat dit doorgaans op 0.':'Dossieropzet, overdracht vorige accountant, beginbalans (doorgaans 15–25%)')+'</div></div>':'')+'</div>';
+
+  // 6. Uitkomst
+  h+='<div class="cfoot"><div class="cline"><span>Prijsmodel</span><span id="o-audmodel"></span></div><div class="cline"><span>Tijdsbesteding</span><span id="o-auduren"></span></div><div class="cline"><span>Gemiddeld tarief begroting</span><span id="o-audavg"></span></div><div class="cline"><span>Kantoorkosten</span><span id="o-audkk"></span></div><div class="cline"><span>Prijs volgens urenbegroting</span><span id="o-audurenbase"></span></div>'+
+    (A.model==='waarde'?'<div class="cline"><span>Status prijs</span><span id="o-vbstatus"></span></div><div class="cline"><span>Verschil met urenbegroting (intern)</span><span id="o-audverschil"></span></div><div class="cline"><span>Effectief uurtarief (intern)</span><span id="o-audeff"></span></div>':'')+
+    '<div class="cline"><span><b style="color:var(--navy)">Basisprijs per jaar</b></span><span id="o-audbase"></span></div>'+(A.eerste?'<div class="cline"><span>Initiële kosten eerste jaar (eenmalig)</span><span id="o-audinit"></span></div>':'')+'</div>';
+  h+='<div id="audSig">'+audSignalHTML()+'</div>';
   el.innerHTML=h;
 }
-function audLoadTemplate(){const A=audEnsure();if(A.fases.some(f=>f.items.length)&&!confirm('De huidige begroting vervangen door de standaardbegroting?'))return;A.fases=audTemplate();renderCalc();toast('Standaardbegroting controleopdracht geladen');}
+function audLoadTemplate(){const A=audEnsure();if(A.fases.some(f=>f.items.length)&&!confirm('De huidige begroting vervangen door de standaardbegroting?'))return;A.fases=audTemplate();if(A.structuur==='groep')A.fases.splice(3,0,audGroepFase());renderCalc();toast('Standaardbegroting controleopdracht geladen');}
+function audAddGroepFase(){const A=audEnsure();A.fases.splice(Math.min(3,A.fases.length),0,audGroepFase());renderCalc();toast('Fase groepscontrole toegevoegd; begroot de uren per werkzaamheid');}
+function audResetRates(){audEnsure().rates=Object.assign({},AUD_TARIEF_DEF);renderCalc();toast('Standaardtarieven Audit hersteld');}
 function audAdd(fi){audEnsure().fases[fi].items.push(audItem('Nieuwe werkzaamheid'));renderCalc();}
 function audAddFase(){audEnsure().fases.push({t:'Nieuwe fase',items:[audItem('Nieuwe werkzaamheid')]});renderCalc();}
 function audDel(fi,ii){const A=audEnsure();if(ii==null){if(!confirm('Deze fase verwijderen?'))return;A.fases.splice(fi,1);}else A.fases[fi].items.splice(ii,1);renderCalc();}
+
+/* Beheer: standaardtarieven Audit en standaardinstellingen value based pricing */
+function audBeheerLog(t){AUDIT.unshift({d:new Date(),wie:USER.naam,wat:t});}
+function audBeheerHTML(){
+  const P=AUD_VB_PARAMS,lab={basisfee:'Basisfee',puntwaarde:'Waarde per gewogen punt',afronding:'Afronding op',band:'Governance-bandbreedte (%)'};
+  return '<div class="card card-pad" style="margin-top:14px"><div class="card-title" style="margin-bottom:12px"><span class="dot"></span> Audit &amp; Assurance: standaardtarieven</div><div class="cset" style="grid-template-columns:repeat(5,1fr)">'+
+    Object.keys(AUD_ROLLEN).map(k=>'<div class="field"><label>'+AUD_ROLLEN[k]+'</label><input value="'+AUD_TARIEF_DEF[k]+'" onchange="AUD_TARIEF_DEF.'+k+'=+this.value.replace(\',\',\'.\')||0;audBeheerLog(\'Standaardtarief Audit '+AUD_ROLLEN[k].toLowerCase()+' gewijzigd naar \'+this.value)"></div>').join('')+
+    '</div><div class="chint" style="margin-top:8px">Nieuwe calculaties starten met deze tarieven. Afwijkingen in een calculatie worden gesignaleerd voor de review.</div></div>'+
+    '<div class="card card-pad" style="margin-top:14px"><div class="card-title" style="margin-bottom:12px"><span class="dot"></span> Audit &amp; Assurance: value based pricing</div><div class="cset" style="grid-template-columns:repeat(4,1fr)">'+
+    Object.keys(lab).map(k=>'<div class="field"><label>'+lab[k]+'</label><input value="'+P[k]+'" onchange="AUD_VB_PARAMS.'+k+'=+this.value.replace(\',\',\'.\')||0;audBeheerLog(\'Value based: '+lab[k].toLowerCase()+' gewijzigd naar \'+this.value)"></div>').join('')+'</div>'+
+    '<table class="ctable" style="margin-top:12px"><thead><tr><th>Categorie</th><th>Standaardgewicht</th><th>Hulptekst</th></tr></thead><tbody>'+
+    AUD_VB_CATS.map((c,i)=>'<tr><td><b>'+hx(c.cat)+'</b></td><td><select class="cin" style="width:auto" onchange="AUD_VB_CATS['+i+'].g=+this.value;audBeheerLog(\'Value based: standaardgewicht '+hx(c.cat).replace(/\'/g,'')+' gewijzigd naar \'+this.value)">'+[1,2,3].map(g=>'<option'+(g===c.g?' selected':'')+'>'+g+'</option>').join('')+'</select></td><td class="chint">'+hx(c.hint)+'</td></tr>').join('')+
+    '</tbody></table><div class="chint" style="margin-top:8px">Geldt voor nieuwe calculaties. Alleen in deze sessie, nog niet centraal opgeslagen.</div></div>';
+}
 
 /* ===== Opslaan van calculaties (+ concept-offerte) en doorwerking in stap 1 t/m 4 ===== */
 const STORE={items:{},db:null,mode:'geheugen',loaded:false};

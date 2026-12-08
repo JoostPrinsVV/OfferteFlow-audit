@@ -889,3 +889,39 @@ tbody tr:last-child td{border-bottom:none;}
 .disc-switch{display:flex;align-items:center;gap:8px;margin:0 20px 14px;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;color:rgba(255,255,255,.78);font-size:12px;text-decoration:none;}
 .disc-switch:hover{color:#fff;border-color:rgba(255,255,255,.45);}
 .disc-switch svg{width:13px;height:13px;flex-shrink:0;}
+
+/* Audit: basiskeuzes, prijsmodel en signalering */
+.cin.cdev{border-color:var(--crimson);background:rgba(239,23,77,.05);}
+.aud-std{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:4px;}
+.aud-model{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
+.aud-opt{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 34px;cursor:pointer;position:relative;background:#fff;}
+.aud-opt input{position:absolute;left:12px;top:12px;accent-color:var(--navy);}
+.aud-opt b{color:var(--navy);font-size:13px;}
+.aud-opt span{font-size:11.5px;color:var(--muted);}
+.aud-opt.on{border-color:var(--navy);background:#F4F7FA;}
+.aud-lv{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+.aud-lv label{padding:5px 10px;font-size:12px;cursor:pointer;border-left:1px solid var(--line);white-space:nowrap;}
+.aud-lv label:first-child{border-left:none;}
+.aud-lv label.on{background:var(--navy);color:#fff;}
+.aud-lv input{display:none;}
+.aud-sig ul{margin:6px 0 0;padding-left:18px;}
+.aud-sig li{margin:3px 0;}
+.aud-lvl{display:inline-block;min-width:44px;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;}
+.aud-ok{font-size:12px;color:var(--mint-dark);margin-top:8px;}
+.ctable.aud-vb td{vertical-align:top;padding:8px 6px;}
+.ctable.aud-vb tr.vb-main td{border-top:1px solid var(--line);}
+.ctable.aud-vb tr.vb-main.act td{background:#F4F7FA;}
+.ctable.aud-vb tr.vb-sub td{background:#F4F7FA;padding-top:0;}
+.vb-cat{font-weight:700;color:var(--navy);font-size:12.5px;margin-bottom:4px;}
+.vb-kern{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--navy);color:#fff;border-radius:20px;padding:0 7px;margin-left:4px;vertical-align:1px;}
+.vb-grid{display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px 12px;}
+.vb-grid .field label{font-size:11px;}
+.vb-guide{margin:12px 0 4px;font-size:12px;}
+.vb-guide summary{cursor:pointer;font-weight:600;color:var(--navy);}
+.vb-guide .ctable{margin-top:8px;font-size:12px;}
+.vb-regels{margin:10px 0 0;padding-left:18px;}
+.vb-regels li{margin:2px 0;}
+#o-vbstatus.aud-buiten{color:var(--crimson-dark);}
+.ctable.aud-vb{table-layout:auto;width:100%;}
+.ctable.aud-vb tr.vb-main td:not(:first-child),.ctable.aud-vb th:not(:first-child){width:1%;white-space:nowrap;}
+.ctable.aud-vb tr.vb-main td:first-child{min-width:240px;}
