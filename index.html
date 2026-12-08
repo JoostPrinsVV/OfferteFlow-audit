@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OfferteStraat — Visser &amp; Visser</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar">
+  <div class="brand">
+    <img src="assets/logo-vv.png" alt="Visser & Visser">
+    <div>
+      <div class="name">OfferteStraat</div>
+      <div class="sub">Visser &amp; Visser</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" data-nav="dashboard" onclick="go('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard</button>
+    <div class="nav-label">Proces</div>
+    <button class="nav-item step first" data-nav="prospects" onclick="go('prospects')"><span class="stepnum">1</span>Leads</button>
+    <button class="nav-item step" data-nav="presentatie" onclick="go('presentatie')"><span class="stepnum">2</span>Bedrijfspresentatie</button>
+    <button class="nav-item step" data-nav="calculatie" onclick="go('calculatie')"><span class="stepnum">3</span>Calculatie</button>
+    <button class="nav-item step" data-nav="offertes" onclick="go('offertes')"><span class="stepnum">4</span>Offertes</button>
+    <button class="nav-item step" data-nav="klanten" onclick="go('klanten')"><span class="stepnum">5</span>Klant aanmaken</button>
+    <button class="nav-item step" data-nav="opdrachten" onclick="go('opdrachten')"><span class="stepnum">6</span>Opdrachtbevestigingen</button>
+    <button class="nav-item step last" data-nav="onboarding" onclick="go('onboarding')"><span class="stepnum">7</span>Onboarding</button>
+    <div class="nav-label">Overzicht</div>
+    <button class="nav-item" data-nav="klantinfo" onclick="go('klantinfo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+      Klantinformatie</button>
+    <button class="nav-item" data-nav="bestuur" data-role="alles" onclick="go('bestuur');renderBestuur()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Bestuursoverzicht</button>
+    <button class="nav-item" data-nav="beheer" data-role="beheer" onclick="go('beheer');renderBeheer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.82-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3 13H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Beheer</button>
+<button class="nav-item" data-nav="bevindingen" onclick="go('bevindingen');fbLoad(false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Testbevindingen <span class="badge-count" id="fbNavCount" style="margin-left:auto;display:none">0</span></button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="side-entities" id="entitiesBox">
+    <div class="se-title"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Entiteiten</div>
+    <label class="se-row"><input type="checkbox" checked style="accent-color:var(--mint)"> Holding B.V.</label>
+    <label class="se-row"><input type="checkbox" checked style="accent-color:var(--mint)"> Vastgoed B.V.</label>
+    <label class="se-row"><input type="checkbox" style="accent-color:var(--mint)"> Werk B.V.</label>
+  </div>
+  <div class="usersw"><div class="l">Ingelogd als (demo)</div><select id="userSel" onchange="switchUser(this.value)"><option value="henri">Henri van de Ree — Vestigingsleider Dordrecht</option><option value="rb">Relatiebeheerder — Dordrecht</option><option value="bestuur">Bestuur / directie</option><option value="beheer">Functioneel beheer</option></select></div>
+  <div class="userbox">
+    <div class="avatar">JV</div>
+    <div>
+      <div class="u-name">Jan de Vries</div>
+      <div class="u-role">Accountmanager</div>
+    </div>
+  </div>
+  <div class="vv-foot">visser-visser.nl</div>
+</aside>
+
+<!-- ================= MAIN ================= -->
+<main class="main">
+<div class="content">
+
+<!-- ========== DASHBOARD ========== -->
+<section class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-shapes">
+      <div class="bar" style="width:300px;height:74px;background:var(--teal);opacity:.85;transform:rotate(-38deg);left:10px;top:150px;"></div>
+      <div class="bar" style="width:250px;height:74px;background:var(--mint);transform:rotate(14deg);left:120px;top:70px;"></div>
+      <div class="bar" style="width:280px;height:74px;background:var(--crimson);transform:rotate(-38deg);left:230px;top:10px;"></div>
+    </div>
+    <div class="hero-inner">
+      <div>
+        <h1>Welkom terug, Jan</h1>
+        <div class="page-sub">Hier is een overzicht van je werkzaamheden vandaag.</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost on-dark" onclick="toast('Je hebt 3 nieuwe meldingen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Meldingen <span class="badge-count">3</span></button>
+        <button class="btn btn-ghost on-dark" onclick="toast('Instellingen zijn in dit prototype niet beschikbaar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Instellingen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card stat">
+      <div class="top"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><span class="trend">+12%</span></div>
+      <div class="num">48</div><div class="lbl">Actieve prospects</div>
+      <div class="foot">8 nieuw deze week</div>
+    </div>
+    <div class="card stat">
+      <div class="top"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="trend">+5%</span></div>
+      <div class="num">23</div><div class="lbl">Openstaande offertes</div>
+      <div class="foot">€ 184.500 totaal</div>
+    </div>
+    <div class="card stat">
+      <div class="top"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><span class="trend">+3</span></div>
+      <div class="num">15</div><div class="lbl">Opdrachtbevestigingen</div>
+      <div class="foot">5 wachtend op ondertekening</div>
+    </div>
+    <div class="card stat">
+      <div class="top"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div><span class="trend neutral">Actief</span></div>
+      <div class="num">7</div><div class="lbl">Onboarding trajecten</div>
+      <div class="foot">2 bijna afgerond</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><span class="dot"></span> Snelle acties</div><span style="font-size:12px;color:var(--muted)">Ga direct naar een module</span></div>
+      <div class="qa-grid">
+        <button class="qa" onclick="go('prospects')"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="qa-t">Prospects</div><div class="qa-s">Beheer je leads</div></button>
+        <button class="qa" onclick="go('nieuwe-offerte')"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="qa-t">Offertes</div><div class="qa-s">Maak en verstuur offertes</div></button>
+        <button class="qa" onclick="go('opdrachten')"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="qa-t">Opdrachtbevestigingen</div><div class="qa-s">Bevestig opdrachten</div></button>
+        <button class="qa" onclick="go('onboarding')"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div><div class="qa-t">Onboarding</div><div class="qa-s">Start onboarding trajecten</div></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><span class="dot" style="background:var(--mint)"></span> Recente activiteit</div><button class="link" onclick="toast('Volledig activiteitenlog is in dit prototype niet beschikbaar')">Bekijk alles</button></div>
+      <div class="act-list">
+        <div class="act"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div><div><div class="a-t">Nieuwe prospect toegevoegd</div><div class="a-s">Bakkerij van Dijk B.V.</div></div><div class="a-time">2 uur geleden</div></div>
+        <div class="act"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div><div><div class="a-t">Offerte verzonden</div><div class="a-s">OFF-2025-0047 — € 12.500</div></div><div class="a-time">4 uur geleden</div></div>
+        <div class="act"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div class="a-t">Offerte geaccepteerd</div><div class="a-s">OFF-2025-0042 — Tech Solutions B.V.</div></div><div class="a-time">Gisteren</div></div>
+        <div class="act"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div><div><div class="a-t">Onboarding gestart</div><div class="a-s">De Groot Advies B.V.</div></div><div class="a-time">Gisteren</div></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ========== PROSPECTS ========== -->
+<section class="page" id="page-prospects">
+  <div class="page-head">
+    <div>
+      <h1>Prospects</h1>
+      <div class="page-sub">Beheer je leads en potentiële klanten.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" onclick="go('nieuwe-prospect')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nieuwe prospect</button>
+    </div>
+  </div>
+  <div class="card tablecard">
+    <div class="filters">
+      <button class="fpill active" data-f="alle" onclick="filterPros('alle',this)">Alle</button>
+      <button class="fpill" data-f="Nieuw" onclick="filterPros('Nieuw',this)">Nieuw</button>
+      <button class="fpill f-teal" data-f="In gesprek" onclick="filterPros('In gesprek',this)">In gesprek</button>
+      <button class="fpill" data-f="Offerte uitgebracht" onclick="filterPros('Offerte uitgebracht',this)">Offerte uitgebracht</button>
+      <button class="fpill f-mint" data-f="onb" onclick="filterPros('onb',this)">In onboarding / klantacceptatie afgerond</button>
+      <select class="vest-select" id="prosVest" onchange="applyPros()"><option value="alle">Alle vestigingen</option><option>Amsterdam</option><option>Barendrecht</option><option>Barneveld</option><option>Doetinchem</option><option>Dordrecht</option><option>Goes</option><option>Gorinchem</option><option>Gouda</option><option>Kesteren</option><option>Leiden</option><option>Lunteren</option><option>Middelharnis</option><option>Oud-Beijerland</option><option>Rotterdam</option><option>Weert</option><option>Zwolle</option></select>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="prosSearch" placeholder="Zoek prospects..." oninput="applyPros()"></div>
+    </div>
+    <table>
+      <thead><tr><th>Prospect</th><th>Contact</th><th>Status</th><th>Vestiging</th><th>Toegevoegd</th><th>Acties</th></tr></thead>
+      <tbody id="prospectRows">
+        <tr data-status="In onboarding" data-vestiging="Oud-Beijerland"><td><div class="prospectcell"><span class="initials i-mint">BD</span><div><div class="cellmain">Bakkerij van Dijk B.V.</div><div class="cellsub">info@bakkerijvandijk.nl</div></div></div></td><td>Pieter van Dijk</td><td><span class="pill p-mint">In onboarding</span></td><td>Oud-Beijerland</td><td>2 uur geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('onboarding')" title="Onboarding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></button></div></td></tr>
+        <tr data-status="Offerte uitgebracht" data-vestiging="Amsterdam"><td><div class="prospectcell"><span class="initials i-navy">TS</span><div><div class="cellmain">Tech Solutions B.V.</div><div class="cellsub">contact@techsolutions.nl</div></div></div></td><td>Sanne Jansen</td><td><span class="pill p-navy">Offerte uitgebracht</span></td><td>Amsterdam</td><td>3 dagen geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('offerte-detail')" title="Bekijk offerte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td></tr>
+        <tr data-status="Klantacceptatie afgerond" data-vestiging="Rotterdam"><td><div class="prospectcell"><span class="initials i-teal">GA</span><div><div class="cellmain">De Groot Advies B.V.</div><div class="cellsub">hallo@degrootadvies.nl</div></div></div></td><td>Mark de Groot</td><td><span class="pill p-mint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Klantacceptatie afgerond</span></td><td>Rotterdam</td><td>1 week geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('klantinfo')" title="Klantinformatie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></button></div></td></tr>
+        <tr data-status="Nieuw" data-vestiging="Goes"><td><div class="prospectcell"><span class="initials i-crimson">ZW</span><div><div class="cellmain">Zuiderwind B.V.</div><div class="cellsub">contact@zuiderwind.nl</div></div></div></td><td>Els Zuiderwind</td><td><span class="pill p-gray">Nieuw</span></td><td>Goes</td><td>2 weken geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go(\'presentatie\')" title="Bedrijfspresentatie delen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></td></tr>
+        <tr data-status="In gesprek" data-vestiging="Leiden"><td><div class="prospectcell"><span class="initials i-mint">HG</span><div><div class="cellmain">Hoveniersbedrijf Groenendijk</div><div class="cellsub">info@groenendijk.nl</div></div></div></td><td>Kees Groenendijk</td><td><span class="pill p-teal">In gesprek</span></td><td>Leiden</td><td>3 dagen geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('nieuwe-offerte')" title="Offerte maken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></button></div></td></tr>
+        <tr data-status="Nieuw" data-vestiging="Gorinchem"><td><div class="prospectcell"><span class="initials i-navy">TM</span><div><div class="cellmain">Transportbedrijf Mulder &amp; Zn.</div><div class="cellsub">planning@mulderzn.nl</div></div></div></td><td>Henk Mulder</td><td><span class="pill p-gray">Nieuw</span></td><td>Gorinchem</td><td>5 dagen geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go(\'presentatie\')" title="Bedrijfspresentatie delen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></td></tr>
+        <tr data-status="In gesprek" data-vestiging="Dordrecht"><td><div class="prospectcell"><span class="initials i-teal">FB</span><div><div class="cellmain">Fysiotherapie De Brug</div><div class="cellsub">praktijk@fysiodebrug.nl</div></div></div></td><td>Anouk Verhoef</td><td><span class="pill p-teal">In gesprek</span></td><td>Dordrecht</td><td>1 week geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('nieuwe-offerte')" title="Offerte maken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></button></div></td></tr>
+        <tr data-status="Offerte uitgebracht" data-vestiging="Barendrecht"><td><div class="prospectcell"><span class="initials i-crimson">IL</span><div><div class="cellmain">Installatietechniek Van Leeuwen</div><div class="cellsub">bas@itvanleeuwen.nl</div></div></div></td><td>Bas van Leeuwen</td><td><span class="pill p-navy">Offerte uitgebracht</span></td><td>Barendrecht</td><td>2 weken geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('offerte-detail')" title="Bekijk offerte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td></tr>
+        <tr data-status="In onboarding" data-vestiging="Gouda"><td><div class="prospectcell"><span class="initials i-mint">KW</span><div><div class="cellmain">Kwekerij Westland Fresh</div><div class="cellsub">marieke@westlandfresh.nl</div></div></div></td><td>Marieke Boon</td><td><span class="pill p-mint">In onboarding</span></td><td>Gouda</td><td>3 weken geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('onboarding')" title="Onboarding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></button></div></td></tr>
+        <tr data-status="Klantacceptatie afgerond" data-vestiging="Barneveld"><td><div class="prospectcell"><span class="initials i-navy">IJ</span><div><div class="cellmain">IJsselstein Bouwgroep B.V.</div><div class="cellsub">ton@ijsselsteinbouw.nl</div></div></div></td><td>Ton IJsselstein</td><td><span class="pill p-mint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Klantacceptatie afgerond</span></td><td>Barneveld</td><td>1 maand geleden</td><td><div class="rowicons"><button class="iconbtn" onclick="go('klantinfo')" title="Klantinformatie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></button></div></td></tr>
+      </tbody>
+    </table>
+    <div class="tfoot"><span id="prospectCount">10 prospects weergegeven</span></div>
+  </div>
+</section>
+
+<!-- ========== NIEUWE PROSPECT ========== -->
+<section class="page" id="page-nieuwe-prospect">
+  <div class="crumbs"><a onclick="go('prospects')">Prospects</a> &rsaquo; <b>Nieuwe Prospect</b></div>
+  <div class="page-head">
+    <div>
+      <h1>Nieuwe Prospect</h1>
+      <div class="page-sub">Vul de gegevens in om een nieuwe prospect aan te maken.</div>
+    </div>
+  </div>
+  <div class="card formcard">
+    <div class="fsection">
+      <div class="fs-head"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+        <div><div class="fs-title">Contactgegevens</div><div class="fs-sub">Basisinformatie van de prospect</div></div></div>
+      <div class="frow">
+        <div class="field"><label>Voornaam <span class="req">*</span></label><input id="np-voornaam" placeholder="Bijv. Jan"></div>
+        <div class="field"><label>Achternaam <span class="req">*</span></label><input placeholder="Bijv. de Vries"></div>
+      </div>
+      <div class="frow single">
+        <div class="field"><label>Bedrijfsnaam <span class="req">*</span></label><input id="np-bedrijf" placeholder="Bijv. Bedrijf B.V."></div>
+      </div>
+      <div class="frow single">
+        <div class="field"><label>KvK-nummer</label><input placeholder="Bijv. 12345678"><div class="hint">t.b.v. gegevens company.info</div></div>
+      </div>
+    </div>
+    <div class="fsection">
+      <div class="fs-head"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div><div class="fs-title">Contactinformatie</div><div class="fs-sub">Hoe kunnen we deze prospect bereiken?</div></div></div>
+      <div class="frow">
+        <div class="field"><label>E-mailadres <span class="req">*</span></label><input type="email" id="np-email" placeholder="jan@bedrijf.nl"></div>
+        <div class="field"><label>Telefoonnummer</label><input placeholder="+31 6 12345678"></div>
+      </div>
+      <div class="frow single">
+        <div class="field"><label>Adres</label><input placeholder="Straatnaam 123, 1234 AB Amsterdam"></div>
+      </div>
+    </div>
+    <div class="fsection">
+      <div class="fs-head"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></div>
+        <div><div class="fs-title">Herkomst &amp; vestiging</div><div class="fs-sub">Hoe is de lead binnengekomen en bij welke vestiging hoort hij?</div></div></div>
+      <div class="frow">
+        <div class="field"><label>Binnengekomen via <span class="req">*</span></label>
+          <select id="np-bron" onchange="npBron()"><option value="tel">Telefoon</option><option value="web">Contactformulier website</option><option value="col">Via collega</option></select>
+          <div class="hint" id="np-bron-hint"></div></div>
+        <div class="field"><label>Datum binnengekomen</label><input id="np-datum" placeholder="dd-mm-jjjj"></div>
+      </div>
+      <div class="frow" id="np-col-wrap" style="display:none">
+        <div class="field"><label>Naam collega <span class="req">*</span></label><input id="np-col-naam" placeholder="Bijv. Jan de Vries"></div>
+        <div class="field"><label>Rol collega</label><select id="np-col-rol"><option>Vestigingsleider</option><option>Relatiemanager</option><option>Andere collega</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>Vestiging <span class="req">*</span></label><select id="np-vest" onchange="npVest()"><option value="">Kies een vestiging…</option><option>Amsterdam</option><option>Barendrecht</option><option>Barneveld</option><option>Doetinchem</option><option>Dordrecht</option><option>Goes</option><option>Gorinchem</option><option>Gouda</option><option>Kesteren</option><option>Leiden</option><option>Lunteren</option><option>Middelharnis</option><option>Oud-Beijerland</option><option>Rotterdam</option><option>Weert</option><option>Zwolle</option></select></div>
+        <div class="field"><label>Vestigingsleider</label><input id="np-vl" readonly style="background:#F3EFF1;color:var(--muted)" placeholder="Volgt uit de vestiging"><div class="hint">De lead komt bij de vestigingsleider in beeld voor opvolging.</div></div>
+      </div>
+    </div>
+    <div class="fsection">
+      <div class="fs-head"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div><div class="fs-title">Aanvullende informatie</div><div class="fs-sub">Optionele notities over deze prospect</div></div></div>
+      <div class="frow single">
+        <div class="field"><label>Notities</label><textarea placeholder="Voeg eventuele notities toe over deze prospect..."></textarea></div>
+      </div>
+    </div>
+    <div class="fsection">
+      <div class="fs-head"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+        <div><div class="fs-title">Klantgroep</div><div class="fs-sub">Koppel deze prospect aan een bestaande klantgroep in Ilse</div></div></div>
+      <div class="frow single">
+        <div class="field"><label>Bestaande klantgroep</label>
+          <select id="np-kg" onchange="kgHint()">
+            <option value="">Geen — nieuwe klantgroep aanmaken</option>
+            <option>Van Dijk Groep</option>
+            <option>De Groot Holding</option>
+            <option>Zuiderwind Groep</option>
+            <option>Van Houten &amp; Partners Groep</option>
+            <option>IJsselstein Bouwgroep</option>
+          </select>
+          <div class="hint" id="np-kg-hint">Er wordt een nieuwe klantgroep aangemaakt in Ilse.</div>
+        </div>
+      </div>
+    </div>
+    <div class="formfoot">
+      <span class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Velden met * zijn verplicht</span>
+      <button class="btn btn-ghost" onclick="go('prospects')">Annuleren</button>
+      <button class="btn btn-mint" onclick="saveProspect()">Opslaan</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OFFERTES (lijst) ========== -->
+<section class="page" id="page-offertes">
+  <div class="page-head">
+    <div>
+      <h1>Offertes</h1>
+      <div class="page-sub">Beheer en genereer offertes voor uw prospects.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" onclick="go('nieuwe-offerte')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nieuwe offerte</button>
+    </div>
+  </div>
+  <div class="grid-4">
+    <div class="card stat"><div class="top"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div></div><div class="num">24</div><div class="lbl">Totaal offertes</div></div>
+    <div class="card stat"><div class="top"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div><div class="num">€ 487.250</div><div class="lbl">Totale waarde</div></div>
+    <div class="card stat"><div class="top"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div></div><div class="num" style="color:var(--mint-dark)">12</div><div class="lbl">Geaccepteerd</div></div>
+    <div class="card stat"><div class="top"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div></div><div class="num" style="color:var(--crimson)">3</div><div class="lbl">Afgewezen</div></div>
+  </div>
+  <div class="card tablecard">
+    <div class="filters" id="offFilters">
+      <button class="fpill active" data-f="alle" onclick="filterOff('alle',this)">Alle statussen</button>
+      <button class="fpill" data-f="Concept" onclick="filterOff('Concept',this)">Concept</button>
+      <button class="fpill f-teal" data-f="Verzonden" onclick="filterOff('Verzonden',this)">Verzonden</button>
+      <button class="fpill f-mint" data-f="Geaccepteerd" onclick="filterOff('Geaccepteerd',this)">Geaccepteerd</button>
+      <button class="fpill f-crimson" data-f="Afgewezen" onclick="filterOff('Afgewezen',this)">Afgewezen</button>
+      <select class="vest-select" id="offVest" onchange="filterOff(currentOffFilter,null)"><option value="alle">Alle vestigingen</option><option>Amsterdam</option><option>Barendrecht</option><option>Barneveld</option><option>Doetinchem</option><option>Dordrecht</option><option>Goes</option><option>Gorinchem</option><option>Gouda</option><option>Kesteren</option><option>Leiden</option><option>Lunteren</option><option>Middelharnis</option><option>Oud-Beijerland</option><option>Rotterdam</option><option>Weert</option><option>Zwolle</option></select>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="offSearch" placeholder="Zoek offertes..." oninput="filterOff(currentOffFilter,null)"></div>
+    </div>
+    <table>
+      <thead><tr><th>Prospect</th><th>Offerte nr.</th><th>Bedrag</th><th>Status</th><th>Vestiging</th><th>Aanmaakdatum</th><th>Acties</th></tr></thead>
+      <tbody id="offRows">
+        <tr class="clickable" data-status="Geaccepteerd" data-vestiging="Rotterdam" onclick="go('offerte-detail')"><td><div class="prospectcell"><span class="initials i-navy">AB</span><div><div class="cellmain">Acme B.V.</div><div class="cellsub">info@acme.nl</div></div></div></td><td>OFF-2024-001</td><td class="amount">€ 45.000</td><td><span class="pill p-mint">Geaccepteerd</span></td><td>Rotterdam</td><td>15 jan 2024</td><td><div class="rowicons"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div></td></tr>
+        <tr class="clickable" data-status="Concept" data-vestiging="Amsterdam" onclick="go('nieuwe-offerte')"><td><div class="prospectcell"><span class="initials i-teal">TN</span><div><div class="cellmain">TechNova Solutions</div><div class="cellsub">contact@technova.nl</div></div></div></td><td>OFF-2024-002</td><td class="amount">€ 78.500</td><td><span class="pill p-gray">Concept</span></td><td>Amsterdam</td><td>22 jan 2024</td><td><div class="rowicons"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></div></td></tr>
+        <tr class="clickable" data-status="Afgewezen" data-vestiging="Leiden" onclick="go('offerte-detail')"><td><div class="prospectcell"><span class="initials i-mint">GS</span><div><div class="cellmain">GreenStart B.V.</div><div class="cellsub">hello@greenstart.nl</div></div></div></td><td>OFF-2024-003</td><td class="amount">€ 32.750</td><td><span class="pill p-crimson">Afgewezen</span></td><td>Leiden</td><td>28 jan 2024</td><td><div class="rowicons"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div></td></tr>
+        <tr class="clickable" data-status="Verzonden" data-vestiging="Gorinchem" onclick="go('offerte-detail')"><td><div class="prospectcell"><span class="initials i-crimson">DW</span><div><div class="cellmain">De Wolken IT</div><div class="cellsub">sales@dewolken.nl</div></div></div></td><td>OFF-2024-004</td><td class="amount">€ 125.000</td><td><span class="pill p-teal">Verzonden</span><span class="reminder overdue" style="margin-left:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Herinnering 8 dgn</span></td><td>Gorinchem</td><td>02 feb 2024</td><td><div class="rowicons"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div></td></tr>
+        <tr class="clickable" data-status="Geaccepteerd" data-vestiging="Oud-Beijerland" onclick="go('offerte-detail')"><td><div class="prospectcell"><span class="initials i-navy">VH</span><div><div class="cellmain">Van Houten &amp; Partners</div><div class="cellsub">info@vanhouten.nl</div></div></div></td><td>OFF-2024-005</td><td class="amount">€ 56.000</td><td><span class="pill p-mint">Geaccepteerd</span></td><td>Oud-Beijerland</td><td>10 feb 2024</td><td><div class="rowicons"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div></td></tr>
+        <tr class="clickable" data-status="Verzonden" data-vestiging="Dordrecht" onclick="go('offerte-detail')"><td><div class="prospectcell"><span class="initials i-teal">BM</span><div><div class="cellmain">BlueMark Consulting</div><div class="cellsub">office@bluemark.nl</div></div></div></td><td>OFF-2024-006</td><td class="amount">€ 150.000</td><td><span class="pill p-teal">Verzonden</span><span class="reminder" style="margin-left:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Herinnering 3 dgn</span></td><td>Dordrecht</td><td>14 feb 2024</td><td><div class="rowicons"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div></td></tr>
+      </tbody>
+    </table>
+    <div class="tfoot">
+      <span id="offCount">6 van 24 offertes weergegeven</span>
+      <div class="pagi"><button>&lsaquo;</button><button class="cur">1</button><button>2</button><button>3</button><button>4</button><button>&rsaquo;</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== NIEUWE OFFERTE ========== -->
+<section class="page" id="page-nieuwe-offerte">
+  <div class="crumbs"><a onclick="go('offertes')">Offertes</a> &rsaquo; <b>Nieuwe Offerte</b></div>
+  <div class="page-head">
+    <div>
+      <h1>Offerte aanmaken</h1>
+      <div class="page-sub">Stel de offerte samen en verstuur deze naar de prospect.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-ghost" onclick="go('offertes')">Annuleren</button>
+      <button class="btn btn-ghost" data-save onclick="calcSave()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Opslaan als concept</button>
+      <button class="btn btn-mint" onclick="sendOfferte()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Delen met klant</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <!-- Prospect informatie -->
+      <div class="card mb16">
+        <div class="fsection" style="border-bottom:none">
+          <div class="fs-head"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div><div class="fs-title">Prospect informatie</div><div class="fs-sub">Voor wie is deze offerte?</div></div></div>
+          <div class="frow">
+            <div class="field"><label>Prospect <span class="req">*</span></label><select id="offProspect"><option>Bakkerij van Dijk B.V.</option><option>Zuiderwind B.V.</option><option>TechNova Solutions</option></select></div>
+            <div class="field"><label>Contactpersoon</label><input id="offContact" value="Pieter van Dijk"></div>
+          </div>
+          <div class="frow">
+            <div class="field"><label>Bedrijf</label><input id="offBedrijf" value="Bakkerij van Dijk B.V."></div>
+            <div class="field"><label>E-mail</label><input id="offEmail" value="p.vandijk@bakkerijvandijk.nl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offerte details -->
+      <div class="card mb16">
+        <div class="fsection" style="border-bottom:none">
+          <div class="fs-head"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="fs-title">Offerte details</div></div></div>
+          <div class="frow" style="grid-template-columns:1fr 1fr 1fr">
+            <div class="field"><label>Offerte nummer</label><input value="OFF-2026-0051" readonly style="background:#F3EFF1;color:var(--muted)"></div>
+            <div class="field"><label>Geldig tot <span class="req">*</span></label><input value="15-08-2026"></div>
+            <div class="field"><label>Referentie</label><input placeholder="Optionele referentie"></div>
+          </div>
+          <div class="frow single">
+            <div class="field"><label>Beschrijving</label><textarea id="offBeschr" placeholder="Voeg een beschrijving toe voor deze offerte..."></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diensten selecteren -->
+      <div class="card">
+        <div class="fsection" style="border-bottom:none">
+          <div class="fs-head"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+            <div><div class="fs-title">Diensten selecteren</div><div class="fs-sub">Kies de dienstverlening voor deze offerte</div></div></div>
+
+          <div id="svcContainer"></div>
+          <div id="vierogenBlok"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- rechterkolom -->
+    <div>
+      <div class="card card-pad mb16">
+        <div class="card-title" style="margin-bottom:12px"><span class="dot" style="background:var(--mint)"></span> Totaaloverzicht</div>
+        <div id="totBox"></div>
+      </div>
+      <div class="card card-pad mb16">
+        <div class="card-title" style="margin-bottom:12px"><span class="dot" style="background:var(--teal)"></span> Onze propositie</div>
+        <div class="field"><label>Propositie</label><textarea placeholder="Beschrijf uw propositie voor de klant..."></textarea></div>
+        <div class="pf-block">
+          <div class="pf-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Platformverhaal</div>
+          <div class="pf-s">Het overkoepelende verhaal van ons platform &mdash; los van de dienstoffertes, altijd zichtbaar meegestuurd.</div>
+          <select id="pfKeuze">
+            <option>Platformverhaal &mdash; algemeen (V&amp;V breed)</option>
+            <option>Platformverhaal &mdash; MKB &amp; familiebedrijven</option>
+            <option>Platformverhaal &mdash; vastgoed &amp; investeringen</option>
+            <option value="geen">Geen platformverhaal meesturen</option>
+          </select>
+          <div class="pf-note" id="pfNote">Wordt als overkoepelend document met de offerte(s) meegestuurd.</div>
+        </div>
+      </div>
+      <div class="card card-pad mb16">
+        <div class="card-title" style="margin-bottom:12px"><span class="dot"></span> Voorwaarden</div>
+        <div class="field mb16" style="margin-bottom:12px"><label>Betalingstermijn</label><select><option>30 dagen</option><option>14 dagen</option><option>60 dagen</option></select></div>
+        <div class="field"><label>Opmerkingen</label><textarea placeholder="Aanvullende voorwaarden..." style="min-height:64px"></textarea></div>
+        <label class="checkline"><input type="checkbox" checked> Algemene voorwaarden bijvoegen</label>
+      </div>
+      <div class="sendbox">
+        <div class="sb-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Klaar om te delen?</div>
+        <p>Je kiest daarna of de klant de offerte ontvangt als beveiligde webpagina of als PDF per e-mail.</p>
+        <button class="btn btn-mint" onclick="sendOfferte()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Delen met klant</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OFFERTE DETAIL ========== -->
+<section class="page" id="page-offerte-detail">
+  <div class="crumbs"><a onclick="go('offertes')">Offertes</a> &rsaquo; <a onclick="go('offerte-detail')">OFF-2024-0042</a> &rsaquo; <b>Vervolgacties</b></div>
+  <div class="page-head">
+    <div>
+      <h1>Offerte OFF-2024-0042</h1>
+      <div class="page-sub">Bakkerij van Dijk B.V. — geaccepteerd op 15 januari 2025</div>
+    </div>
+    <div class="head-actions"><span class="pill p-mint" style="font-size:12.5px;padding:6px 15px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Geaccepteerd</span></div>
+  </div>
+
+  <div class="card mb16">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot" style="background:var(--mint)"></span> Offerte samenvatting</div><span style="font-size:12px;color:var(--muted)">Overzicht van de geaccepteerde offerte</span></div>
+    <div class="sumgrid">
+      <div class="sumbox"><div class="k">Offertenummer</div><div class="v">OFF-2024-0042</div></div>
+      <div class="sumbox"><div class="k">Klant</div><div class="v">Bakkerij van Dijk B.V.</div></div>
+      <div class="sumbox"><div class="k">Totaalbedrag</div><div class="v mint">€ 12.450,00</div></div>
+      <div class="sumbox"><div class="k">Contactpersoon</div><div class="v">Pieter van Dijk</div></div>
+    </div>
+  </div>
+
+  <div class="card mb16">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot" style="background:var(--teal)"></span> Vervolgacties</div><span style="font-size:12px;color:var(--muted)">In deze volgorde: klant aanmaken &rarr; opdrachtbevestiging &rarr; onboarding</span></div>
+    <div class="actionrow">
+      <div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+      <div><div class="ar-t">1. Maak de klant aan</div><div class="ar-s">Zet de prospect om in een klant in AFAS en Ilse — vereist vóór de opdrachtbevestiging</div></div>
+      <span id="detailKlantState"><button class="btn btn-mint" onclick="createKlant('bakkerij','Bakkerij van Dijk B.V.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Klant aanmaken</button></span>
+    </div>
+    <div class="actionrow">
+      <div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div><div class="ar-t">2. Maak opdrachtbevestiging aan</div><div class="ar-s" id="obLockHint">Kan pas worden uitgebracht nadat de klant is aangemaakt</div></div>
+      <button class="btn btn-mint" id="btnMakeOB" style="opacity:.45" onclick="makeOB()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Aanmaken</button>
+    </div>
+    <div class="actionrow" style="margin-bottom:20px">
+      <div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+      <div><div class="ar-t">3. Start onboarding via onboardingteam</div><div class="ar-s">Stuur de klantgegevens door naar het onboardingteam om het proces te starten</div></div>
+      <button class="btn btn-navy" onclick="startOnb()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Starten</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot"></span> Aanvullende gegevens onboarden</div><span style="font-size:12px;color:var(--muted)">Om deze klant te onboarden zijn de volgende extra gegevens nodig</span></div>
+
+    <div class="subsvc">
+      <div class="subsvc-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Dienstverlening Accountancy</div>
+      <div class="subsvc-body"><div class="empty">Geen aanvullende gegevens vereist voor deze dienstverlening.</div></div>
+    </div>
+
+    <div class="subsvc">
+      <div class="subsvc-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg> Dienstverlening Belastingadviseurs <span class="pill p-gray" style="margin-left:auto">Aangifte VPB</span></div>
+      <div class="subsvc-body">
+        <div class="invulkop"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Aangifte VPB — invulvelden</div>
+        <div class="frow">
+          <div class="field"><label>RSIN-nummer <span class="req">*</span></label><input placeholder="Bijv. 123456789"></div>
+          <div class="field"><label>Belastingkantoor <span class="req">*</span></label><input placeholder="Bijv. Amsterdam"></div>
+        </div>
+        <div class="optrow">
+          <input type="checkbox">
+          <div><div class="o-t">Uitstel aanvragen</div><div class="o-s">Uitstel aanvragen voor de aangifte VPB</div></div>
+          <div class="o-right">Vanaf boekjaar <select><option>Selecteer</option><option>2024</option><option>2025</option><option>2026</option></select></div>
+        </div>
+        <div class="optrow">
+          <input type="checkbox">
+          <div><div class="o-t">Machtigingen aanvragen</div><div class="o-s">Machtigingen aanvragen bij de Belastingdienst</div></div>
+          <div class="o-right">Vanaf boekjaar <select><option>Selecteer</option><option>2024</option><option>2025</option><option>2026</option></select></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsvc">
+      <div class="subsvc-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Dienstverlening Consultancy</div>
+      <div class="subsvc-body"><div class="empty">Geen aanvullende gegevens vereist voor deze dienstverlening.</div></div>
+    </div>
+
+    <div class="formfoot" style="border-radius:0 0 var(--radius) var(--radius)">
+      <span class="note"></span>
+      <button class="btn btn-ghost" onclick="go('offertes')">Annuleren</button>
+      <button class="btn btn-mint" onclick="toast('Gegevens opgeslagen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Gegevens opslaan</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== BEDRIJFSPRESENTATIE ========== -->
+<section class="page" id="page-presentatie">
+  <div class="page-head">
+    <div>
+      <h1>Bedrijfspresentatie</h1>
+      <div class="page-sub">Bespreek met de prospect welke onderdelen van ons platform relevant zijn. Je keuze vult de calculatie en de concept-offerte voor. Delen met de klant doe je in stap 4 Offertes.</div>
+    </div>
+  </div>
+  <div class="split">
+    <div>
+      <div class="card mb16">
+        <div class="fsection" style="border-bottom:none">
+          <div class="fs-head"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div><div class="fs-title">Prospect</div><div class="fs-sub" id="presScope">Prospects van jouw vestiging</div></div></div>
+          <div class="frow single">
+            <div class="field"><label>Prospect <span class="req">*</span></label><select id="presProspect" onchange="updateMail()"></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="fsection" style="border-bottom:none">
+          <div class="fs-head"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v13H8l-5 4z"/></svg></div>
+            <div><div class="fs-title">Menukaart — wat is relevant voor deze ondernemer?</div><div class="fs-sub">Vink de onderdelen aan die je in het kennismakingsgesprek hebt besproken</div></div></div>
+          <div class="kaart-cat kern">Kerndienstverlening</div>
+          <div id="kaartKern"></div>
+          <div class="kaart-cat aanv">Aanvullende dienstverlening</div>
+          <div id="kaartAanv"></div>
+          <div class="frow single" style="margin-top:16px">
+            <div class="field"><label>Notities uit het kennismakingsgesprek</label><textarea id="presMsg" oninput="updateMail()" placeholder="Wat vertelde de ondernemer? Eén punt per regel — dit komt als samenvatting in de concept-offerte (1.1 Klantgesprek)." style="min-height:90px"></textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:10px"><span class="dot" style="background:var(--teal)"></span> Wat er wordt voorbereid</div>
+      <div class="mailcard">
+        <div class="mail-body" id="mailBody"></div>
+        <div class="mail-foot">
+          <button class="btn btn-mint" style="width:100%;justify-content:center" onclick="presNaarCalc()">Door naar calculatie <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== CALCULATIE (stap 3) ========== -->
+<section class="page" id="page-calculatie">
+  <div class="page-head">
+    <div>
+      <h1>Calculatie</h1><div id="calcSaveState" style="margin:4px 0 6px"></div>
+      <div class="page-sub">Bereken de fee per discipline, op basis van productprijzen uit de tarievenkaart 2026 en inschattingen (uren × tarief), en neem het resultaat over in de offerte.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-ghost" data-save onclick="calcSave()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Opslaan als concept</button>
+      <button class="btn btn-mint" onclick="calcNaarOfferte()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> Concept-offerte maken</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <!-- Klantstructuur -->
+      <div class="card mb16">
+        <div class="fsection" style="border-bottom:none">
+          <div class="fs-head"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div><div class="fs-title">Prospect &amp; klantstructuur</div><div class="fs-sub">Entiteiten, type activiteit, kwaliteit van de aanlevering en de diensten per entiteit</div></div></div>
+          <div class="frow">
+            <div class="field"><label>Prospect <span class="req">*</span></label>
+              <select id="calcProspect" onchange="calcSwitchProspect(this.value)">
+                <option>Sanitronics International</option>
+                <option>PHI Factory B.V.</option>
+                <option>Bakkerij van Dijk B.V.</option>
+                <option>Zuiderwind B.V.</option>
+                <option>TechNova Solutions</option>
+              </select></div>
+            <div class="field"><label>Calculatienummer</label><input id="calcNr" readonly style="background:#F3EFF1;color:var(--muted)"></div>
+          </div>
+          <div id="calcStructuur"></div>
+        </div>
+      </div>
+
+      <!-- Uurtarieven & rekenregels -->
+      <div class="svc mb16" id="svc-calcset">
+        <div class="svc-head" onclick="toggleSvc('svc-calcset')">
+          <svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="t">Uurtarieven &amp; rekenregels</span>
+          <span class="pill p-gray">prijspeil 2026</span>
+        </div>
+        <div class="svc-body" id="calcSettings"></div>
+      </div>
+
+      <div class="card mb16"><div class="fsection" style="border-bottom:none">
+        <div class="fs-head"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+          <div><div class="fs-title">Accountants B.V.</div><div class="fs-sub">Administratie (factuurverwerking, afsluiting, BTW-aangifte) en samenstellen</div></div></div>
+        <div id="calcAcc"></div>
+      </div></div>
+
+      <div class="card mb16"><div class="fsection" style="border-bottom:none">
+        <div class="fs-head"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+          <div><div class="fs-title">Belastingadviseurs B.V.</div><div class="fs-sub">VPB- en IB-aangiften als productprijs (richtprijzen tarievenkaart)</div></div></div>
+        <div id="calcFisc"></div>
+      </div></div>
+
+      <div class="card mb16"><div class="fsection" style="border-bottom:none">
+        <div class="fs-head"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div><div class="fs-title">Salaris &amp; HR B.V.</div><div class="fs-sub">Salarisverwerking stroken (staffelprijs) en DGA-verwerking</div></div></div>
+        <div id="calcSal"></div>
+      </div></div>
+
+      <div class="card mb16"><div class="fsection" style="border-bottom:none">
+        <div class="fs-head"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div><div class="fs-title">Audit &amp; Assurance B.V.</div><div class="fs-sub">Begroting controleopdracht per fase en werkzaamheid (uren × tarief per rol)</div></div></div>
+        <div id="calcAud"></div>
+      </div></div>
+
+      <div class="card mb16"><div class="fsection" style="border-bottom:none">
+        <div class="fs-head"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="fs-title">Overige dienstverlening</div><div class="fs-sub">Producten buiten de tarievenkaart: vast bedrag of inschatting uren &times; uurtarief</div></div></div>
+        <div id="calcOverig"></div>
+      </div></div>
+
+      <div class="card"><div class="fsection" style="border-bottom:none">
+        <div class="fs-head"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+          <div><div class="fs-title">Eenmalige opstartkosten</div><div class="fs-sub">Onboarding, inrichting jaarrekening en salarisadministratie, overige inrichting</div></div></div>
+        <div id="calcEen"></div>
+      </div></div>
+    </div>
+
+    <!-- rechterkolom -->
+    <div class="calc-sticky">
+      <div class="card card-pad mb16">
+        <div class="card-title" style="margin-bottom:12px"><span class="dot" style="background:var(--mint)"></span> Voorstel dienstverlening</div>
+        <div id="calcSum"></div>
+      </div>
+      <div class="card card-pad mb16">
+        <div class="card-title" style="margin-bottom:10px"><span class="dot" style="background:var(--teal)"></span> Uitgangspunten</div>
+        <div id="calcUp"></div>
+        <div class="field" style="margin-top:10px"><label>Aanvullende uitgangspunten</label><textarea id="calcUpExtra" style="min-height:60px" placeholder="Bijv. balansdossier wordt aangeleverd via YP"></textarea></div>
+      </div>
+      <div class="sendbox">
+        <div class="sb-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Klaar met rekenen?</div>
+        <p>Je gaat naar de concept-offerte in de nieuwe huisstijl. Bedragen en uitgangspunten gaan live mee; de persoonlijke teksten vul je daar aan.</p>
+        <button class="btn btn-mint" onclick="calcNaarOfferte()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> Concept-offerte maken</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== CONCEPT-OFFERTE (stap 4) ========== -->
+<section class="page" id="page-offerte-concept">
+  <div class="crumbs"><a onclick="go('calculatie')">Calculatie</a> &rsaquo; <b>Concept-offerte</b></div>
+  <div class="page-head">
+    <div>
+      <h1>Concept-offerte</h1>
+      <div class="page-sub" id="ocSub">Review elke pagina, vul de persoonlijke teksten aan en voeg interne notities toe. Bedragen komen live uit de calculatie.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-ghost" data-save onclick="calcSave()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Opslaan</button>
+      <button class="btn btn-ghost" onclick="go('calculatie')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Calculatie</button>
+      <button class="btn btn-ghost" onclick="ocPrint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PDF</button>
+      <button class="btn btn-primary" onclick="go('klantportaal');renderPortal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Delen met klant</button>
+    </div>
+  </div>
+  <div class="oc-top">
+    <div class="oc-prog"><div class="lbl"><span><b id="ocProgTxt">0 van 0</b> pagina's gereviewd</span><span id="ocProgPct"></span></div><div class="bar"><i id="ocBar" style="width:0"></i></div></div>
+    <div id="ocMissing"></div>
+    <button class="btn btn-ghost" onclick="ocAddModule()" style="padding:7px 12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Dienstmodule</button>
+    <div class="oc-new"><select id="ocNewDeel"><option value="1">Deel 1</option><option value="2" selected>Deel 2</option><option value="3">Deel 3</option></select><select id="ocNewLay"><option value="kol3">Drie kolommen met balk</option><option value="lijst2">Twee opsommingen met balk</option><option value="tekst2">Tekst in twee kolommen</option><option value="tegels">Tegels in een kaart</option><option value="tabel">Tabel</option><option value="fasen">Roadmap in drie fasen</option><option value="beeld">Tekst met beeld</option><option value="statement">Statement</option></select><button class="btn btn-ghost" style="padding:7px 12px" onclick="ocAddPage()">+ Vrije pagina</button></div>
+  </div>
+  <div id="ocDeck"></div>
+</section>
+
+
+<!-- ========== KLANTOMGEVING ========== -->
+<section class="page" id="page-klantportaal">
+  <div class="crumbs"><a onclick="go('offerte-concept')">Concept-offerte</a> &rsaquo; <b>Delen met klant</b></div>
+  <div class="page-head"><div><h1>Delen met klant</h1><div class="page-sub">Kies hoe de klant de offerte ontvangt: als beveiligde webpagina of als PDF per e-mail.</div></div>
+  <div class="head-actions"><button class="btn btn-ghost" onclick="go('offerte-concept')">Terug naar concept</button></div></div>
+  <div id="kpMode"></div>
+  <div id="kpBody"></div>
+</section>
+<!-- ========== BESTUURSOVERZICHT ========== -->
+<section class="page" id="page-bestuur">
+  <div class="page-head"><div><h1>Bestuursoverzicht</h1><div class="page-sub">Leads, offertes en conversie over alle vestigingen — voor bestuur en directies.</div></div></div>
+  <div id="bsBody"></div>
+</section>
+<!-- ========== BEHEER ========== -->
+<!-- ========== TESTBEVINDINGEN ========== -->
+<section class="page" id="page-bevindingen">
+  <div class="page-head"><div><h1>Testbevindingen</h1><div class="page-sub">Alle meldingen van de testers op één plek. Meld een nieuwe bevinding met de rode knop rechtsonder, op het scherm waar het om gaat.</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="fbLoad(true)">Verversen</button><button class="btn btn-navy" id="fbExport" onclick="fbExport()">Exporteren (CSV)</button></div></div>
+  <div class="fb-kpis" id="fbKpis"></div>
+  <div class="card tablecard">
+    <div class="filters">
+      <select id="fbFTester" onchange="fbRender()"></select>
+      <select id="fbFType" onchange="fbRender()"></select>
+      <select id="fbFPrio" onchange="fbRender()"></select>
+      <select id="fbFStatus" onchange="fbRender()"></select>
+      <select id="fbFScherm" onchange="fbRender()"></select>
+      <span class="cellsub" id="fbMode" style="margin-left:auto"></span>
+    </div>
+    <table id="fbTable"><thead><tr><th>Nr</th><th>Bevinding</th><th>Scherm</th><th>Type / prioriteit</th><th>Tester</th><th>Status</th></tr></thead><tbody id="fbRows"></tbody></table>
+  </div>
+</section>
+
+<section class="page" id="page-beheer">
+  <div class="page-head"><div><h1>Beheer</h1><div class="page-sub">Gebruikers en rollen, vestigingen, tarieven en het opschonen van data — zodat OfferteStraat aan de achterkant op orde blijft.</div></div></div>
+  <div id="bhBody"></div>
+</section>
+
+<!-- ========== KLANT AANMAKEN ========== -->
+<section class="page" id="page-klanten">
+  <div class="page-head">
+    <div>
+      <h1>Klant aanmaken</h1>
+      <div class="page-sub">Zet een prospect met een geaccepteerde offerte om in een klant in AFAS en Ilse.</div>
+    </div>
+  </div>
+  <div class="banner info"><b>Volgorde in het proces:</b> een opdrachtbevestiging kan pas worden uitgebracht aan een <b>aangemaakte klant</b>. Maak de klant daarom eerst hier aan; daarna kunnen de opdrachtbevestiging en de verdere onboarding volgen.</div>
+  <div class="card mb16">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot" style="background:var(--mint)"></span> Geaccepteerde offertes zonder klant</div><span style="font-size:12px;color:var(--muted)">Klaar om om te zetten</span></div>
+    <div class="actionrow">
+      <div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+      <div><div class="ar-t">Bakkerij van Dijk B.V.</div><div class="ar-s">OFF-2024-0042 · € 12.450 · geaccepteerd 15 jan 2025 · klantgroep Van Dijk Groep · Oud-Beijerland</div></div>
+      <span id="klantstate-bakkerij"><button class="btn btn-mint" onclick="createKlant('bakkerij','Bakkerij van Dijk B.V.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Klant aanmaken</button></span>
+    </div>
+    <div class="actionrow" style="margin-bottom:20px">
+      <div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+      <div><div class="ar-t">Tech Solutions B.V.</div><div class="ar-s">OFF-2025-0042 · € 8.900 · geaccepteerd 12 jun 2026 · nieuwe klantgroep · Amsterdam</div></div>
+      <span id="klantstate-tech"><button class="btn btn-mint" onclick="createKlant('tech','Tech Solutions B.V.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Klant aanmaken</button></span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot" style="background:var(--teal)"></span> Recent aangemaakte klanten</div></div>
+    <div class="actionrow"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div class="ar-t">De Groot Advies B.V.</div><div class="ar-s">Aangemaakt 10 feb 2025 · klantgroep De Groot Holding · in onboarding</div></div><span class="klantrow-done">&#10003; Klant</span></div>
+    <div class="actionrow" style="margin-bottom:20px"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div class="ar-t">Kwekerij Westland Fresh</div><div class="ar-s">Aangemaakt 22 jun 2026 · klantgroep Westland Fresh · in onboarding</div></div><span class="klantrow-done">&#10003; Klant</span></div>
+  </div>
+</section>
+
+<!-- ========== OPDRACHT HERBEVESTIGEN ========== -->
+<section class="page" id="page-herbevestig">
+  <div class="crumbs"><a onclick="go('opdrachten')">Opdrachtbevestigingen</a> &rsaquo; <b>Herbevestigen</b></div>
+  <div class="page-head">
+    <div>
+      <h1>Opdracht herbevestigen</h1>
+      <div class="page-sub" id="hbSub">Vernieuw een bestaande opdrachtbevestiging en herijk de dienstverlening en tarifering.</div>
+    </div>
+  </div>
+  <div class="card mb16">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot"></span> Oorspronkelijke opdrachtbevestiging</div></div>
+    <div class="sumgrid">
+      <div class="sumbox"><div class="k">Nummer</div><div class="v" id="hbNr">—</div></div>
+      <div class="sumbox"><div class="k">Klant</div><div class="v" id="hbKlant">—</div></div>
+      <div class="sumbox"><div class="k">Datum</div><div class="v" id="hbDatum">—</div></div>
+      <div class="sumbox"><div class="k">Ouderdom</div><div class="v" id="hbAge">—</div></div>
+    </div>
+  </div>
+  <div class="card formcard">
+    <div class="fsection">
+      <div class="fs-head"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+        <div><div class="fs-title">Dienstverlening herijken</div><div class="fs-sub">Pas de tarieven aan of neem de indexatie over</div></div></div>
+      <div class="frow" style="grid-template-columns:1fr 1fr;margin-bottom:18px">
+        <div class="field"><label>Indexatie</label>
+          <select id="hbIndex" onchange="hbApplyIndex()">
+            <option value="0.05" selected>+5% (tarievenkaart 2026)</option>
+            <option value="0.03">+3%</option>
+            <option value="0">Geen indexatie</option>
+          </select></div>
+        <div class="field"><label>Vanaf boekjaar</label>
+          <select><option>2026</option><option>2027</option></select></div>
+      </div>
+      <div class="hb-head"><span class="c1">Dienst</span><span class="c2">Huidig tarief</span><span class="c3">Nieuw tarief</span><span class="c4">Verschil</span></div>
+      <div id="hbRows"></div>
+      <div class="totrow big" style="margin-top:14px"><span>Huidig totaal &rarr; nieuw totaal</span><span><s style="color:var(--muted);font-weight:500;font-size:14px" id="hbTotOld">€ 0</s> &nbsp;<span class="val" id="hbTotNew">€ 0</span></span></div>
+      <div class="splitnote" style="margin-top:14px">De oorspronkelijke opdrachtbevestiging blijft bewaard in het dossier. Na verzending en bevestiging via PKI vervangt de herbevestiging de oude vastlegging; de klantinformatie toont daarna de nieuwe datum en tarifering.</div>
+    </div>
+    <div class="formfoot">
+      <span class="note"></span>
+      <button class="btn btn-ghost" onclick="go('opdrachten')">Annuleren</button>
+      <button class="btn btn-mint" onclick="sendHerbevestig()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Herbevestiging versturen via PKI</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== KLANTINFORMATIE ========== -->
+<section class="page" id="page-klantinfo">
+  <div class="page-head">
+    <div>
+      <h1>Klantinformatie</h1>
+      <div class="page-sub">Alle offertes en opdrachtbevestigingen op klant- en klantgroepniveau, in één oogopslag.</div>
+    </div>
+    <div class="head-actions">
+      <select class="kg-select" id="kgSelect" onchange="renderKG()">
+        <option value="vandijk">Van Dijk Groep</option>
+        <option value="degroot">De Groot Holding</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-4" id="kgStats"></div>
+  <div id="kgBanner"></div>
+
+  <div class="card">
+    <div class="card-head" style="padding-bottom:14px"><div class="card-title"><span class="dot" style="background:var(--teal)"></span> Vastleggingen per dienstverlening</div><span style="font-size:12px;color:var(--muted)">Per dienst: wat ligt vast, en geldt het voor de hele groep?</span></div>
+    <div id="kgDiensten"></div>
+    <div style="padding:4px 22px 20px">
+      <div class="legend">
+        <div class="li"><span class="ecov ok">&#10003; Entiteit</span> Vastgelegd in bevestigde OB</div>
+        <div class="li"><span class="ecov off">Entiteit &middot; offerte</span> Offerte loopt, nog geen OB</div>
+        <div class="li"><span class="ecov miss">&#10007; Entiteit</span> Niets vastgelegd</div>
+        <div class="li"><span class="ecov na">&mdash; Entiteit</span> Niet van toepassing</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OPDRACHTBEVESTIGINGEN ========== -->
+<section class="page" id="page-opdrachten">
+  <div class="page-head">
+    <div>
+      <h1>Opdrachtbevestigingen</h1>
+      <div class="page-sub">Beheer en volg al uw opdrachtbevestigingen.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" onclick="toast('Nieuwe opdrachtbevestiging wordt aangemaakt vanuit een geaccepteerde offerte')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nieuwe opdrachtbevestiging</button>
+    </div>
+  </div>
+  <div class="card tablecard mb16">
+    <div class="filters">
+      <button class="fpill active" data-f="alle" onclick="filterOB('alle',this)">Alle</button>
+      <button class="fpill" data-f="Concept" onclick="filterOB('Concept',this)">Concept</button>
+      <button class="fpill f-teal" data-f="Verzonden" onclick="filterOB('Verzonden',this)">Verzonden</button>
+      <button class="fpill f-mint" data-f="Bevestigd" onclick="filterOB('Bevestigd',this)">Bevestigd</button>
+      <button class="fpill f-crimson" data-f="Geannuleerd" onclick="filterOB('Geannuleerd',this)">Geannuleerd</button>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Zoeken..."></div>
+    </div>
+    <table>
+      <thead><tr><th>Opdracht nr.</th><th>Prospect</th><th>Offerte</th><th>Status</th><th>Aanmaakdatum</th><th>Bedrag</th><th>Acties</th></tr></thead>
+      <tbody id="obRows">
+        <tr data-status="Bevestigd"><td class="cellmain">OB-2024-001</td><td><div class="prospectcell"><span class="initials i-navy">AB</span><div><div class="cellmain">Acme B.V.</div><div class="cellsub">info@acme.nl</div></div></div></td><td>OFF-2024-012</td><td><span class="pill p-mint">Bevestigd</span></td><td>15 jan 2024</td><td class="amount">€ 12.500,00</td><td><button class="iconbtn" onclick="openHerbevestig('OB-2024-001')" title="Opdracht herbevestigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></td></tr>
+        <tr data-status="Verzonden"><td class="cellmain">OB-2024-002</td><td><div class="prospectcell"><span class="initials i-teal">TN</span><div><div class="cellmain">TechNova Solutions</div><div class="cellsub">contact@technova.nl</div></div></div></td><td>OFF-2024-018</td><td><span class="pill p-teal">Verzonden</span></td><td>22 jan 2024</td><td class="amount">€ 8.750,00</td><td><button class="iconbtn" onclick="openHerbevestig('OB-2024-002')" title="Opdracht herbevestigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></td></tr>
+        <tr data-status="Geannuleerd"><td class="cellmain">OB-2024-003</td><td><div class="prospectcell"><span class="initials i-crimson">VD</span><div><div class="cellmain">Van Dijk &amp; Partners</div><div class="cellsub">info@vandijk.nl</div></div></div></td><td>OFF-2024-021</td><td><span class="pill p-crimson">Geannuleerd</span></td><td>28 jan 2024</td><td class="amount struck">€ 5.200,00</td><td><span style="color:#B9B4BC">—</span></td></tr>
+        <tr data-status="Concept"><td class="cellmain">OB-2024-004</td><td><div class="prospectcell"><span class="initials i-mint">GS</span><div><div class="cellmain">Global Services NL</div><div class="cellsub">hello@globalservices.nl</div></div></div></td><td>OFF-2024-025</td><td><span class="pill p-gray">Concept</span></td><td>02 feb 2024</td><td class="amount">€ 18.900,00</td><td><button class="iconbtn" onclick="openHerbevestig('OB-2024-004')" title="Opdracht herbevestigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></td></tr>
+        <tr data-status="Bevestigd"><td class="cellmain">OB-2024-005</td><td><div class="prospectcell"><span class="initials i-mint">BM</span><div><div class="cellmain">Bright Media Group</div><div class="cellsub">sales@brightmedia.nl</div></div></div></td><td>OFF-2024-029</td><td><span class="pill p-mint">Bevestigd</span></td><td>08 feb 2024</td><td class="amount">€ 24.300,00</td><td><button class="iconbtn" onclick="openHerbevestig('OB-2024-005')" title="Opdracht herbevestigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></td></tr>
+        <tr data-status="Verzonden"><td class="cellmain">OB-2024-006</td><td><div class="prospectcell"><span class="initials i-navy">KL</span><div><div class="cellmain">Klein &amp; Laan Advies</div><div class="cellsub">info@kleinlaan.nl</div></div></div></td><td>OFF-2024-033</td><td><span class="pill p-teal">Verzonden</span></td><td>14 feb 2024</td><td class="amount">€ 6.800,00</td><td><button class="iconbtn" onclick="openHerbevestig('OB-2024-006')" title="Opdracht herbevestigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></td></tr>
+        <tr data-status="Bevestigd"><td class="cellmain">OB-2024-007</td><td><div class="prospectcell"><span class="initials i-teal">ZW</span><div><div class="cellmain">Zuiderwind B.V.</div><div class="cellsub">contact@zuiderwind.nl</div></div></div></td><td>OFF-2024-037</td><td><span class="pill p-mint">Bevestigd</span></td><td>19 feb 2024</td><td class="amount">€ 15.600,00</td><td><button class="iconbtn" onclick="openHerbevestig('OB-2024-007')" title="Opdracht herbevestigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></td></tr>
+      </tbody>
+    </table>
+    <div class="tfoot"><span id="obCount">7 opdrachtbevestigingen gevonden</span></div>
+  </div>
+  <div class="grid-4">
+    <div class="card stat"><div class="top"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div></div><div class="num">7</div><div class="lbl">Totaal</div></div>
+    <div class="card stat"><div class="top"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div></div><div class="num" style="color:var(--mint-dark)">3</div><div class="lbl">Bevestigd</div></div>
+    <div class="card stat"><div class="top"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div></div><div class="num" style="color:var(--teal)">2</div><div class="lbl">Verzonden</div></div>
+    <div class="card stat"><div class="top"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div></div><div class="num" style="color:var(--crimson)">1</div><div class="lbl">Geannuleerd</div></div>
+  </div>
+</section>
+
+<!-- ========== ONBOARDING ========== -->
+<section class="page" id="page-onboarding">
+  <div class="page-head">
+    <div>
+      <h1>Onboarding checklist <span class="pill p-gray" style="vertical-align:middle;margin-left:6px" id="taskBadge">3 taken</span></h1>
+      <div class="page-sub">Beheer het onboardingproces voor nieuwe klanten. Volg de voortgang van elke stap.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-ghost" onclick="toast('Checklist geëxporteerd als PDF')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Exporteren</button>
+      <button class="btn btn-navy" onclick="toast('Nieuwe taak toevoegen is in dit prototype niet beschikbaar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Taak toevoegen</button>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card stat"><div class="top"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div></div><div class="num" id="st-done">0</div><div class="lbl">Voltooid</div></div>
+    <div class="card stat"><div class="top"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="num" id="st-doing">1</div><div class="lbl">In uitvoering</div></div>
+    <div class="card stat"><div class="top"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div></div><div class="num">0</div><div class="lbl">Urgent</div></div>
+    <div class="card stat"><div class="top"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div><div class="num" id="st-open">2</div><div class="lbl">Open</div></div>
+  </div>
+
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap">
+    <select style="border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff"><option>Klant: Bakkerij van Dijk B.V.</option><option>De Groot Advies B.V.</option></select>
+    <select style="border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff"><option>Alle statussen</option><option>Open</option><option>In uitvoering</option><option>Voltooid</option></select>
+    <div class="progressline" style="flex:1;margin:0;min-width:220px">
+      <div class="pbar"><div class="fill" id="pfill"></div></div>
+      <span class="ptext" id="ptext">33% in uitvoering</span>
+    </div>
+  </div>
+
+  <div class="card mb16">
+    <div class="card-head" style="padding-bottom:6px">
+      <div class="card-title"><span class="dot" style="background:var(--teal)"></span> Klant: Bakkerij van Dijk B.V.</div>
+      <span class="pill p-gray">Gestart: 15 jan 2025</span>
+    </div>
+    <div style="padding:0 22px 14px;font-size:12.5px;color:var(--muted)">Onboarding checklist — volg alle stappen om de klant succesvol te activeren.</div>
+
+    <div class="task doing" id="task1">
+      <input type="checkbox" onchange="taskDone(this,'task1')">
+      <div style="flex:1"><div class="t-t">Gegevens aangeleverd om onboarding te kunnen starten <span class="pill p-teal" id="task1pill">In uitvoering</span></div>
+      <div class="t-s">Controleer of alle benodigde klantgegevens zijn ontvangen voor de start van het onboardingproces.</div></div>
+      <div class="t-meta"><span>👤 Mark T.</span><span>📅 20 jan 2025</span></div>
+    </div>
+    <div class="task" id="task2">
+      <input type="checkbox" onchange="taskDone(this,'task2')">
+      <div style="flex:1"><div class="t-t">Cliëntonderzoek is afgerond <span class="pill p-gray" id="task2pill">Open</span></div>
+      <div class="t-s">Voer het cliëntonderzoek uit conform de compliance-vereisten en documenteer de resultaten.</div></div>
+      <div class="t-meta"><span>👤 Sophie K.</span><span>📅 25 jan 2025</span></div>
+    </div>
+    <div class="task" id="task3" style="margin-bottom:16px">
+      <input type="checkbox" onchange="taskDone(this,'task3')">
+      <div style="flex:1"><div class="t-t">AFAS en Ilse entiteiten zijn aangemaakt <span class="pill p-gray" id="task3pill">Open</span></div>
+      <div class="t-s">Maak de benodigde entiteiten aan in AFAS en Ilse zodat de administratie kan worden gestart.</div></div>
+      <div class="t-meta"><span>👤 Lisa M.</span><span>📅 28 jan 2025</span></div>
+    </div>
+    <div class="tfoot" style="border-top:1px solid var(--line)"><span>ⓘ Laatste update: 18 jan 2025 om 14:32</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title"><span class="dot"></span> Notities &amp; opmerkingen</div></div>
+    <div class="notes" id="notesList">
+      <div class="note-item"><div class="avatar" style="background:rgba(16,29,79,.08);color:var(--navy);font-size:11px">LM</div><div style="flex:1"><div class="n-h"><b>Lisa M.</b><span>16 jan 2025, 10:15</span></div><div style="font-size:13px">Contract is ondertekend en gearchiveerd. Klant was zeer tevreden met de voorwaarden.</div></div></div>
+      <div class="note-item"><div class="avatar" style="background:rgba(0,180,156,.14);color:var(--mint-dark);font-size:11px">MT</div><div style="flex:1"><div class="n-h"><b>Mark T.</b><span>18 jan 2025, 14:30</span></div><div style="font-size:13px">Wacht nog op BTW-nummer van de klant. Heb een herinnering gestuurd per e-mail.</div></div></div>
+      <div class="note-input">
+        <input id="noteField" placeholder="Voeg een opmerking toe..." onkeydown="if(event.key==='Enter')addNote()">
+        <button class="btn btn-mint" onclick="addNote()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<div class="toast" id="toast"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span id="toastMsg"></span></div>
+
+<button id="fbBtn" onclick="fbOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="7" x2="12" y2="11"/><line x1="12" y1="14" x2="12.01" y2="14"/></svg>Bevinding melden</button>
+<div id="fbModal" onclick="if(event.target===this)fbClose()"><div class="fb-box" id="fbBox"></div></div>
+<div id="pv"><div class="pv-prev"><button class="pv-back" onclick="pvClose()">&larr; Terug naar OfferteStraat</button><span>Voorbeeldweergave: zo ziet de klant zijn persoonlijke voorstelpagina</span><span class="pv-esc">Esc om te sluiten</span></div><div id="pvIn"></div></div>
+<script src="js/vva-assets.js"></script>
+<script src="js/vv-serif-font.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
