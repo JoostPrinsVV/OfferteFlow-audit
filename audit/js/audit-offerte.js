@@ -185,3 +185,41 @@ function audDeckBar(){
     (on?'<span class="adb-l">Taal</span>'+seg(lang,[['nl','Nederlands'],['en','Engels']],'audLangSet')+'<span class="chint" style="margin:0">'+(lang==='en'?'Standaardteksten zijn Engels. Vrije tekst (gesprek, aandachtspunten, team) schrijf je zelf in het Engels.':'Audit krijgt een eigen offerte, los van de overige dienstverlening.')+'</span>':'<span class="chint" style="margin:0">De platformofferte is alleen in het Nederlands beschikbaar.</span>');
 }
 var _roAud=renderOC;renderOC=function(){_roAud();audDeckBar();};
+
+/* ---------- Klantomgeving bij de auditofferte: eigen akkoordpagina en Engelse bediening ---------- */
+const AUD_PV_EN=[
+  [/^Jouw voorstel van$/,'Your proposal from'],[/^Voor$/,'For'],[/^\. Log in met het e-mailadres waarop je de uitnodiging ontving\.$/,'. Log in with the email address at which you received the invitation.'],
+  [/^E-mailadres$/,'Email address'],[/^Eenmalige code$/,'One-time code'],[/^Demo: de code is$/,'Demo: the code is'],[/^Inloggen$/,'Log in'],[/^Stuur mij een inlogcode$/,'Send me a login code'],
+  [/Beveiligde, persoonlijke omgeving/,'Secure, personal environment'],[/^Voorstel voor /,'Proposal for '],[/^Vraag stellen$/,'Ask a question'],[/^Akkoord$/,'Agreement'],[/^Naam$/,'Name'],
+  [/Ik ga akkoord met dit voorstel en de voorwaarden/,'I agree to this proposal and its terms and conditions'],[/^Akkoord geven$/,'Confirm agreement'],
+  [/^Voorbeeldweergave: zo ziet de klant zijn persoonlijke voorstelpagina$/,'Preview: this is how the client sees the personal proposal page'],[/^Esc om te sluiten$/,'Esc to close'],[/Terug naar Opmaat/,'Back to Opmaat']];
+const AUD_PV_T={'Voorpagina':'Cover','Inhoud':'Contents','Klantgesprek':'Our conversation','Onze blik op de controle':'Our view of the audit','Opdracht en scope':'Engagement and scope','Controleaanpak':'Audit approach','Aandachtspunten':'Areas of focus','Data en AI':'Data and AI','Planning':'Timeline','Controleteam':'Audit team','Prijsvoorstel':'Fee proposal','Vervolg':'Next steps','Aannames en voorwaarden':'Assumptions and terms','Achterkant':'Back cover','Akkoord':'Agreement'};
+function audPvT(t){const m=String(t).match(/^(Deel )(\d.*)$/);if(m){const d=m[2].split(' · ');return 'Part '+d[0]+(d[1]?' · '+({'Visie':'Vision','Controle aanpak':'Audit approach','Controleaanpak':'Audit approach','Voorstel en opvolging':'Proposal and next steps'}[d[1]]||d[1]):'');}return AUD_PV_T[t]||t;}
+const AUD_PV_TOAST={'Vul je e-mailadres in':'Enter your email address','Dit e-mailadres heeft geen toegang tot deze offerte':'This email address has no access to this proposal','Onjuiste code':'Incorrect code','Vul je naam in en vink akkoord aan':'Enter your name and tick the agreement box','Akkoord vastgelegd':'Agreement recorded','Je vraag is verstuurd naar je platform-team':'Your question has been sent to your audit team'};
+function audPvEn(){return audDeckOn()&&audLang()==='en';}
+function audPvVertaal(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){if(n.parentElement.closest('.pv-sl .sl-p:not(.pv-akk)'))continue;const t=n.nodeValue;if(!t.trim())continue;
+    for(const [re,en] of AUD_PV_EN){if(re.test(t.trim())){n.nodeValue=t.replace(t.trim(),t.trim().replace(re,en));break;}}}
+  root.querySelectorAll('.pv-top select option').forEach(o=>{const m=o.textContent.match(/^(\d+\. )(.*)$/);if(m)o.textContent=m[1]+audPvT(m[2]);});
+  root.querySelectorAll('[placeholder]').forEach(i=>{const p={'naam@bedrijf.nl':'name@company.com','6 cijfers':'6 digits'}[i.placeholder];if(p)i.placeholder=p;});
+  root.querySelectorAll('[title="Sluiten"]').forEach(b=>b.title='Close');
+}
+function audPvAkkoord(){
+  const sl=document.querySelector('#pvIn .pv-sl .sl-p');if(!sl||!sl.querySelector('.pv-form'))return;sl.classList.add('pv-akk');
+  const en=audLang()==='en',R=audCompute(),A=audEnsure(),c1=sl.querySelector('.c1'),h=sl.querySelector('h2'),ak=PORTAL.stats.akkoord;
+  if(h)h.innerHTML=en?'Ready to move<br>forward together?':'Klaar om samen<br>vooruit te gaan?';
+  if(c1)c1.innerHTML=en?'<p>'+(A.model==='waarde'?'Fixed fee':'Fee')+' per year <b>'+aAmt(R.base)+'</b>'+(R.init?' and a one-off first-year fee of <b>'+aAmt(R.init)+'</b>':'')+', excluding VAT.</p><p>Once you agree, we start our client acceptance procedures and you receive the engagement letter.</p>'
+    :'<p>'+(A.model==='waarde'?'Vaste prijs':'Honorarium')+' per jaar <b>'+aAmt(R.base)+'</b>'+(R.init?' en eenmalig in het eerste jaar <b>'+aAmt(R.init)+'</b>':'')+', exclusief btw.</p><p>Met je akkoord starten we het cliëntonderzoek en ontvang je de opdrachtbevestiging.</p>';
+  if(en&&ak){const f=sl.querySelector('.pv-form');f.innerHTML='<h3>Thank you, '+hx(ak.naam.split(' ')[0])+'!</h3><p>Your agreement was recorded on '+new Date(ak.d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'. We will be in touch shortly.</p>';}
+}
+(function(){
+  const pr=pvRender;pvRender=function(){pr.apply(this,arguments);try{if(!audDeckOn())return;audPvAkkoord();const pv=document.getElementById('pv');
+    if(audPvEn()){audPvVertaal(document.getElementById('pvIn'));pv.lang='en';}else pv.lang='nl';}catch(e){console.error(e);}};
+  const po=pvOpen;pvOpen=function(){const r=po.apply(this,arguments);try{const pv=document.getElementById('pv'),p=pv.querySelector('.pv-prev');
+    if(p&&!p.dataset.nl)p.dataset.nl=p.innerHTML;if(p){p.innerHTML=p.dataset.nl;if(audPvEn())audPvVertaal(p);}}catch(e){}return r;};
+  const pvq=pvVraag;pvVraag=function(){if(!audPvEn())return pvq.apply(this,arguments);const s=PV.slides[PV.i],t=prompt('Ask your question about "'+audPvT(s.t)+'"');
+    if(t&&t.trim()){PORTAL.stats.vragen.unshift({t:t.trim(),pagina:s.t,d:new Date()});pLog('Vraag gesteld over '+s.t,(PORTAL.contact||'Klant')+' (klant)');toast(AUD_PV_TOAST['Je vraag is verstuurd naar je platform-team']);}};
+  /* meldingen aan de klant in het Engels zolang de Engelse klantomgeving open is */
+  const to=toast;toast=function(m){const pv=document.getElementById('pv');return to.call(this,pv&&pv.classList.contains('open')&&audPvEn()&&AUD_PV_TOAST[m]?AUD_PV_TOAST[m]:m);};
+})();

@@ -931,3 +931,15 @@ tbody tr:last-child td{border-bottom:none;}
 .aud-deckbar .adb-l{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--teal);text-transform:uppercase;}
 .au-num{font-size:2.6cqw;line-height:1;color:var(--mint);margin-bottom:.9cqw;}
 @media print{.aud-deckbar{display:none!important;}}
+
+/* Doorwerking van de basiskeuzes in de urenbegroting */
+.aud-regels{margin:0 0 12px;}
+.aud-regels .ar-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--navy);}
+.aud-regels .ar-h .ctog{margin-left:auto;}
+.aud-regels .ar-l{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.aud-regels .ar-l span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--muted);background:#fff;}
+.aud-regels .ar-l span.on{color:var(--navy);border-color:var(--teal);}
+.aud-regels .ar-l span.tot{border-color:transparent;background:transparent;color:var(--navy);}
+/* aanvinkveld binnen een veldenraster: vinkje en tekst naast elkaar */
+.cset .field label.ctog{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:38px;}
+.cset .field label.ctog input{width:auto;flex:none;}

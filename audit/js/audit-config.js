@@ -59,3 +59,8 @@ const AUD_VB_REGELS=[
  'Jaarlijks kalibreren met fees, delivery cost en marktdata.',
  'Uren en AI-efficiency intern meten, niet extern als prijsgrondslag gebruiken.'
 ];
+
+/* Doorwerking van de basiskeuzes in de urenbegroting: een toeslag in procenten op uren en bedrag.
+   VOORBEELDWAARDEN, te vervangen door de regels van Audit. Aan te passen onder Beheer. */
+const AUD_UREN_REGELS={ifrs:12,groep:8,comp:3,intl:6,eerste:15};
+const AUD_UREN_LABELS={ifrs:'IFRS als verslaggevingsstelsel',groep:'Groepscontrole (consolidatie en groepsinstructies)',comp:'Per significant component',intl:'Internationale componenten',eerste:'Voorstel initiële kosten eerste jaar'};

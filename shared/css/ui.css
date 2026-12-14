@@ -147,3 +147,32 @@ body.no-anim #uiMijl circle,body.no-anim #uiMijl path{stroke-dashoffset:0;}
   .grid-4,.sumgrid{grid-template-columns:1fr;}
 }
 @media print{#mTop,#mScrim,#uiMijl{display:none!important;}}
+
+/* ---------- Zoeken over de hele app ---------- */
+.ui-zoekknop{display:flex;align-items:center;gap:8px;margin:0 20px 12px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.82);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;}
+.ui-zoekknop:hover{border-color:rgba(255,255,255,.45);color:#fff;}
+.ui-zoekknop svg{width:14px;height:14px;flex-shrink:0;}
+.ui-zoekknop span{flex:1;}
+.ui-zoekknop kbd,#uiZoek kbd{font:600 10.5px 'IBM Plex Sans',Arial,sans-serif;border:1px solid currentColor;border-radius:5px;padding:1px 5px;opacity:.6;}
+#uiZoek{position:fixed;inset:0;z-index:620;background:rgba(16,29,78,.5);display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;}
+#uiZoek.show{display:flex;}
+#uiZoek .zk{width:min(620px,100%);max-height:70vh;display:flex;flex-direction:column;background:#fff;border-radius:16px 16px 16px 40px;overflow:hidden;animation:uiWissel .18s ease both;}
+#uiZoek .zk-in{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--muted);}
+#uiZoek .zk-in svg{width:18px;height:18px;flex-shrink:0;}
+#uiZoek input{flex:1;border:0;outline:0;font:inherit;font-size:16px;color:var(--navy);background:transparent;min-width:0;}
+#uiZoekRes{overflow:auto;padding:6px 8px 14px;}
+#uiZoek .zk-g{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal);padding:12px 10px 4px;}
+#uiZoek .zk-r{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;border:0;background:transparent;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--navy);}
+#uiZoek .zk-r.on{background:#F1F8FA;}
+#uiZoek .zk-r b{font-weight:600;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#uiZoek .zk-r span{font-size:12px;color:var(--muted);white-space:nowrap;}
+#uiZoek .zk-leeg{padding:26px 14px;text-align:center;color:var(--muted);font-size:13.5px;}
+
+/* ---------- Lege toestanden ---------- */
+.ui-leeg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:38px 20px 42px;}
+.ui-leeg .ul-v{width:86px;height:46px;border:1.6px solid var(--mint);border-radius:999px;transform:rotate(-28deg);margin-bottom:14px;position:relative;}
+.ui-leeg .ul-v::after{content:'';position:absolute;right:10px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--crimson);}
+.ui-leeg b{font-family:var(--vv-kop);font-weight:800;font-size:20px;color:var(--navy);}
+.ui-leeg span{font-size:13.5px;color:var(--muted);max-width:380px;}
+.ui-leeg .btn{margin-top:12px;}
+@media print{#uiZoek,.ui-zoekknop{display:none!important;}}

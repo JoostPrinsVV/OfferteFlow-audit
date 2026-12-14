@@ -39,7 +39,9 @@ laden gedeelde bestanden uit `shared/`.
 | `audit/js/audit-config.js` | Audit-instellingen: soorten opdracht, stelsels, standaardtarieven en het value based pricing-model (parameters, categorieën, score guidance) |
 | `shared/js/app-extra.js` | Basis voor elke discipline, bovenop `app.js`: meldingen, instellingen, activiteitenlog, klikbare tegels, offertedetail, paginering, opdrachtbevestigingen en onboarding. Wat alleen voor Audit geldt, staat achter `X_AUD` |
 | `shared/css/basis.css` | Stijl bij `app-extra.js`: zijpaneel, meldingen, instellingen en tegels |
-| `shared/js/ui.js` en `shared/css/ui.css` | Beweging (optellende cijfers, processtappen, mijlpalen) en smalle schermen (balk bovenaan, uitklapmenu). Volgt de instelling "Animaties" en de systeemvoorkeur voor minder beweging |
+| `shared/js/staat.js` | Bewaart leads, offertes, opdrachtbevestigingen, onboarding, reviews, meldingen en het logboek in de browser, per discipline. Zorgt ook dat een nieuwe lead in elke keuzelijst van de flow staat |
+| `shared/js/review.js` | Review en goedkeuring van offertes: aanvragen, beoordelen met toelichting (vier ogen), directiegoedkeuring bij een prijs buiten de bandbreedte, en een blokkade op delen met de klant zonder goedkeuring |
+| `shared/js/ui.js` en `shared/css/ui.css` | Beweging (optellende cijfers, processtappen, mijlpalen), smalle schermen (balk bovenaan, uitklapmenu), zoeken over de hele app (Ctrl+K) en lege toestanden. Volgt de instelling "Animaties" en de systeemvoorkeur voor minder beweging |
 | `audit/js/audit-offerte.js` | De auditofferte: eigen pagina's en standaardteksten in het Nederlands en Engels |
 | `shared/css/vv-2026.css` | Huisstijl 2026 voor alle omgevingen: het verloop, lijnvormen, de ronde hoek linksonder, kopfont en ronde knoppen |
 | `shared/assets/vv-golven.png` | Golven-achtergrond uit het presentatietemplate 2026 (afsluitpagina van de offerte) |
@@ -68,3 +70,5 @@ wijzigingen verloren.
 
 > Let op: VV Serif, het logo en de foto's in `shared/js/vva-assets.js` zijn
 > huisstijlmateriaal van Visser & Visser. Houd deze repository privé.
+
+Toekomstige features staan in de [roadmap](ROADMAP.md).

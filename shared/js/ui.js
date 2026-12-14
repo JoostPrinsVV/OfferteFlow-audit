@@ -77,3 +77,64 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')uiMijlDicht();});
   window.go=function(p){const r=o.apply(this,arguments);try{const sec=document.querySelector('section.page.active'),a=sec?sec.id.replace('page-',''):p;uiNav(false);uiSteps(a);uiCountPage(a);window.scrollTo(0,0);}catch(e){}return r;};
   const sec=document.querySelector('section.page.active');if(sec)uiSteps(sec.id.replace('page-',''));
 })();
+
+/* ---------- Zoeken over de hele app (Ctrl+K of /) ---------- */
+document.body.insertAdjacentHTML('beforeend','<div id="uiZoek" role="dialog" aria-modal="true" aria-label="Zoeken in Opmaat" onclick="if(event.target===this)uiZoekDicht()"><div class="zk"><div class="zk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="uiZoekIn" type="search" placeholder="Zoek een lead, offerte, klant of pagina" autocomplete="off" aria-controls="uiZoekRes"><kbd>Esc</kbd></div><div id="uiZoekRes" role="listbox"></div></div></div>');
+(function(){
+  const zk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>';
+  const ds=document.querySelector('.sidebar .disc-switch');if(ds)ds.insertAdjacentHTML('afterend','<button class="ui-zoekknop" onclick="uiZoekOpen()">'+zk+'<span>Zoeken</span><kbd>Ctrl K</kbd></button>');
+  const sp=document.querySelector('#mTop .mt-s');if(sp)sp.insertAdjacentHTML('afterend','<button class="mt-b" aria-label="Zoeken" onclick="uiZoekOpen()">'+zk+'</button>');
+})();
+let uiZoekActies=[],uiZoekI=0;
+function uiZoekBron(){
+  const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],txt=(r,s)=>{const e=r.querySelector(s);return e?e.textContent.trim():'';},inScope=r=>typeof xInScope!=='function'||xInScope(r),l=[];
+  qa('.sidebar .nav-item[data-nav]').filter(b=>b.style.display!=='none').forEach(b=>l.push({g:'Pagina',t:b.textContent.replace(/^\d+/,'').replace(/\s*\d+\s*$/,'').trim(),s:'',f:()=>b.click()}));
+  qa('#prospectRows tr').filter(inScope).forEach(r=>{const n=txt(r,'.cellmain');if(n)l.push({g:'Lead',t:n,s:[(r.children[1]||{}).textContent,r.dataset.status,r.dataset.vestiging].filter(Boolean).map(x=>String(x).trim()).join(' · '),f:()=>{go('prospects');if(typeof leadOpen==='function')leadOpen(r);}});});
+  qa('#offRows tr').filter(inScope).forEach(r=>{const n=txt(r,'.cellmain');if(n)l.push({g:'Offerte',t:(r.children[1]||{}).textContent.trim()+' · '+n,s:[(r.children[2]||{}).textContent,r.dataset.status].filter(Boolean).map(x=>String(x).trim()).join(' · '),f:()=>r.click()});});
+  qa('#obRows tr').forEach(r=>{const n=txt(r,'.prospectcell .cellmain');if(n)l.push({g:'Opdrachtbevestiging',t:r.children[0].textContent.trim()+' · '+n,s:r.dataset.status||'',f:()=>{go('opdrachten');if(typeof obOpen==='function')obOpen(r);}});});
+  if(typeof ONB!=='undefined')Object.keys(ONB).forEach(n=>l.push({g:'Onboarding',t:n,s:ONB[n].tasks.filter(t=>t.status!=='done').length+' open taken',f:()=>startOnb(n,true)}));
+  if(typeof STORE!=='undefined')Object.values(STORE.items).forEach(it=>l.push({g:'Calculatie',t:(it.nr||'Calculatie')+' · '+it.naam,s:'versie '+(it.versie||1),f:()=>stOpenCalc(it.naam)}));
+  return l;
+}
+function uiZoekToon(){
+  const v=document.getElementById('uiZoekIn').value.trim().toLowerCase(),res=document.getElementById('uiZoekRes'),woorden=v.split(/\s+/).filter(Boolean);
+  let l=uiZoekBron();l=woorden.length?l.filter(x=>woorden.every(w=>(x.t+' '+x.s+' '+x.g).toLowerCase().includes(w))):l.filter(x=>x.g==='Pagina');
+  uiZoekActies=l.slice(0,40);uiZoekI=Math.min(uiZoekI,Math.max(0,uiZoekActies.length-1));
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(!uiZoekActies.length){res.innerHTML='<div class="zk-leeg">Niets gevonden voor "'+esc(v)+'". Zoek op een bedrijfsnaam, offertenummer of pagina.</div>';return;}
+  let h='',g='';uiZoekActies.forEach((x,i)=>{if(x.g!==g){g=x.g;h+='<div class="zk-g">'+g+'</div>';}h+='<button class="zk-r'+(i===uiZoekI?' on':'')+'" role="option" aria-selected="'+(i===uiZoekI)+'" onclick="uiZoekKies('+i+')" onmousemove="uiZoekMarkeer('+i+')"><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>';});
+  res.innerHTML=h;const on=res.querySelector('.zk-r.on');if(on)on.scrollIntoView({block:'nearest'});
+}
+function uiZoekMarkeer(i){if(i===uiZoekI)return;uiZoekI=i;document.querySelectorAll('#uiZoekRes .zk-r').forEach((b,n)=>{b.classList.toggle('on',n===i);b.setAttribute('aria-selected',n===i);});}
+function uiZoekOpen(){uiNav(false);if(typeof drawerClose==='function')drawerClose();const el=document.getElementById('uiZoek'),inp=document.getElementById('uiZoekIn');inp.value='';uiZoekI=0;el.classList.add('show');uiZoekToon();setTimeout(()=>inp.focus(),40);}
+function uiZoekDicht(){document.getElementById('uiZoek').classList.remove('show');}
+function uiZoekKies(i){const a=uiZoekActies[i];if(!a)return;uiZoekDicht();try{a.f();}catch(e){console.error(e);}}
+document.getElementById('uiZoekIn').addEventListener('input',()=>{uiZoekI=0;uiZoekToon();});
+document.addEventListener('keydown',e=>{
+  const open=document.getElementById('uiZoek').classList.contains('show'),veld=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+  if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)){e.preventDefault();open?uiZoekDicht():uiZoekOpen();return;}
+  if(e.key==='/'&&!veld&&!open&&!document.getElementById('vvLock')){e.preventDefault();uiZoekOpen();return;}
+  if(!open)return;
+  if(e.key==='Escape'){uiZoekDicht();}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=uiZoekActies.length;if(n){uiZoekI=(uiZoekI+(e.key==='ArrowDown'?1:n-1))%n;uiZoekToon();}}
+  else if(e.key==='Enter'){e.preventDefault();uiZoekKies(uiZoekI);}
+});
+
+/* ---------- Lege toestanden: een uitnodiging in plaats van een lege tabel ---------- */
+const UI_LEEG={
+  prospectRows:['Nog geen leads','Voeg je eerste lead toe om het proces te starten.','Nieuwe lead',"go('nieuwe-prospect')",'Geen leads met dit filter','Pas het filter of de zoekterm aan om meer leads te zien.'],
+  offRows:['Nog geen offertes','Een offerte begint bij een calculatie.','Naar calculatie',"go('calculatie')",'Geen offertes met dit filter','Pas het filter of de zoekterm aan om meer offertes te zien.'],
+  obRows:['Nog geen opdrachtbevestigingen','Maak een opdrachtbevestiging aan vanuit een geaccepteerde offerte.','Nieuwe opdrachtbevestiging',"typeof obNew==='function'?obNew():go('offertes')",'Geen opdrachtbevestigingen met dit filter','Pas het filter of de zoekterm aan.']
+};
+function uiLeeg(){
+  Object.entries(UI_LEEG).forEach(([id,t])=>{const tb=document.getElementById(id);if(!tb)return;const tabel=tb.closest('table'),rows=[...tb.children],zicht=rows.filter(r=>r.style.display!=='none').length;
+    let el=tabel.parentElement.querySelector(':scope > .ui-leeg[data-voor="'+id+'"]');
+    if(zicht){if(el)el.remove();tabel.style.display='';return;}
+    const geen=!rows.length,html='<div class="ul-v"></div><b>'+t[geen?0:4]+'</b><span>'+t[geen?1:5]+'</span>'+(geen?'<button class="btn btn-mint" onclick="'+t[3]+'">'+t[2]+'</button>':'');
+    if(!el){tabel.insertAdjacentHTML('afterend','<div class="ui-leeg" data-voor="'+id+'"></div>');el=tabel.parentElement.querySelector(':scope > .ui-leeg[data-voor="'+id+'"]');}
+    if(el.dataset.s!==String(geen)){el.innerHTML=html;el.dataset.s=String(geen);}
+    tabel.style.display=geen?'none':'';});
+}
+let uiLeegTimer=0;function uiLeegSoon(){clearTimeout(uiLeegTimer);uiLeegTimer=setTimeout(uiLeeg,60);}
+['click','input','change'].forEach(ev=>document.addEventListener(ev,uiLeegSoon,true));
+(function(){const o=window.go;window.go=function(){const r=o.apply(this,arguments);uiLeegSoon();return r;};uiLeegSoon();})();
