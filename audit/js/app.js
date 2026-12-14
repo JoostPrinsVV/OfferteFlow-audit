@@ -562,6 +562,8 @@ function newEnt(naam,type){return {id:nid(),naam:naam||'',type:type||'werk',kwal
   admFact:0,afsl:'kwartaal',afslUren:{jr:0,sr:5,rb:0},btw:'kwartaal',btwUren:{jr:3,sr:0,rb:0},
   samUren:null,samPrijs:null,vpbSoort:null,vpbPrijs:null,salMode:'stroken',salMw:0,salPens:false};}
 
+/* Eenmalige kosten: bedragen en grenzen. Instelbaar via het variabelenoverzicht. */
+const EEN_REGELS={onb1:250,onbLaag:500,onbMid:750,onbHoog:1000,grensLaag:7500,grensHoog:15000,maatEnt:10,maatOmzet:25000,inrJR:375,inrSalEnt:300,inrSalMw:30.5};
 function calcDefaults(){
   return {
     nr:'CALC-2026-0014',
@@ -678,12 +680,12 @@ function calcCompute(){
   R.maand=R.jaar/12;
   // Eenmalig
   const nEnt=C.entities.length,E={};
-  E.onbAuto=nEnt<=1?250:(R.jaar<7500?500:(R.jaar<=15000?750:1000));
-  E.maatwerk=nEnt>10||R.jaar>25000;
+  const G=EEN_REGELS;E.onbAuto=nEnt<=1?G.onb1:(R.jaar<G.grensLaag?G.onbLaag:(R.jaar<=G.grensHoog?G.onbMid:G.onbHoog));
+  E.maatwerk=nEnt>G.maatEnt||R.jaar>G.maatOmzet;
   E.onb=C.een.onbOverride==null?E.onbAuto:+C.een.onbOverride;
-  E.nJR=R.sam.length;E.inrJR=375*E.nJR;
+  E.nJR=R.sam.length;E.inrJR=G.inrJR*E.nJR;
   const salE=R.sal.filter(s=>!s.dga);E.nSalEnt=salE.length;E.nMw=salE.reduce((a,b)=>a+b.n,0);
-  E.inrSal=300*E.nSalEnt+30.5*E.nMw;
+  E.inrSal=G.inrSalEnt*E.nSalEnt+G.inrSalMw*E.nMw;
   E.extra=C.een.extra.reduce((a,b)=>a+(+b.bedrag||0),0);
   E.ov=R.ovEen;
   E.audInit=R.aud.on?R.aud.init:0;E.sub=E.onb+E.inrJR+E.inrSal+E.extra+E.ov+E.audInit;
@@ -692,8 +694,8 @@ function calcCompute(){
   R.een=E;
   R.out['v:onbIn']=E.onb;
   R.out['o-onbHint']=(nEnt<=1?'Eén entiteit':nEnt+' entiteiten, verwachte jaaromzet '+eur0(R.jaar))+' → tarievenkaart '+eur0(E.onbAuto);
-  R.out['o-inrJR']=E.nJR+' × € 375 = '+eur(E.inrJR);
-  R.out['o-audInitE']=E.audInit?nl(C.audit.init)+'% van de basisprijs controle = '+eur(E.audInit):'Geen (geen eerste controlejaar of 0%)';R.out['o-inrSal']=E.nSalEnt+' × € 300 + '+E.nMw+' × € 30,50 = '+eur(E.inrSal);
+  R.out['o-inrJR']=E.nJR+' × '+eur0(G.inrJR)+' = '+eur(E.inrJR);
+  R.out['o-audInitE']=E.audInit?nl(C.audit.init)+'% van de basisprijs controle = '+eur(E.audInit):'Geen (geen eerste controlejaar of 0%)';R.out['o-inrSal']=E.nSalEnt+' × '+eur0(G.inrSalEnt)+' + '+E.nMw+' × '+eur(G.inrSalMw)+' = '+eur(E.inrSal);
   R.out['o-eenSub']=eur(E.sub);R.out['o-eenKort']='– '+eur(E.korting);R.out['o-eenNet']=eur(E.netto);
   return R;
 }
