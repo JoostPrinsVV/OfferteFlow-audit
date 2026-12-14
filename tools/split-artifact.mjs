@@ -71,7 +71,7 @@ css += `
 .disc-switch svg{width:13px;height:13px;flex-shrink:0;}
 `;
 out(`${disc}/css/app.css`, css);
-html = html.replace(styleRe, '<link rel="stylesheet" href="css/app.css">\n<link rel="stylesheet" href="../shared/css/vv-2026.css">\n<script src="../shared/js/lock.js"></script>\n</head>');   // incl. huisstijl 2026 en pincodeslot
+html = html.replace(styleRe, '<link rel="stylesheet" href="css/app.css">\n<link rel="stylesheet" href="../shared/css/basis.css">\n<link rel="stylesheet" href="../shared/css/vv-2026.css">\n<link rel="stylesheet" href="../shared/css/ui.css">\n<script src="../shared/js/lock.js"></script>\n</head>');   // incl. huisstijl 2026 en pincodeslot
 
 // 4. Sidebar-logo (PNG) naar shared/assets/.
 const logoRe = /<img src="data:image\/png;base64,([A-Za-z0-9+/=]+)"/;
@@ -116,7 +116,8 @@ html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
   '<script src="../shared/js/vv-serif-font.js"></script>\n' +
   '<script src="js/app.js"></script>\n' +
-  (disc === 'accountancy' ? '<script src="../shared/js/tiles.js"></script>\n' : ''));   // klikbare tegels
+  (disc === 'accountancy' ? '<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/ui.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
+html = html.replace('<h1>Prospects</h1>', '<h1>Leads</h1>').replace('<div class="qa-t">Prospects</div>', '<div class="qa-t">Leads</div>');
 
 // Tikfout uit de artifact herstellen: knop "Bedrijfspresentatie delen" bij twee leads.
 html = html.replaceAll("go(\\'presentatie\\')", "go('presentatie')");

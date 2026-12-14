@@ -26,6 +26,10 @@
    '#vvLock .pin.fout input{border-color:#EF174D;animation:vvShake .3s}'+
    '#vvLock .msg{min-height:22px;margin-top:14px;font-size:14px;font-weight:600;color:#fff}'+
    '@keyframes vvShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'+
+   '@keyframes vvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'+
+   '@keyframes vvL1{to{transform:rotate(49deg) translate(16px,10px)}}@keyframes vvL2{to{transform:rotate(-31deg) translate(-14px,12px)}}'+
+   '#vvLock .bx{animation:vvIn .5s cubic-bezier(.2,.7,.3,1) both}#vvLock .l1{animation:vvL1 14s ease-in-out infinite alternate}#vvLock .l2{animation:vvL2 17s ease-in-out infinite alternate}'+
+   '@media (prefers-reduced-motion:reduce){#vvLock .bx,#vvLock .l1,#vvLock .l2{animation:none}}'+
    '@media (max-width:700px){#vvLock .l1{width:340px;height:200px;left:-170px}#vvLock .l2{width:360px;height:210px;right:-190px;top:-110px}}';
   document.head.appendChild(st);
   function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');});}

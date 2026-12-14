@@ -1,0 +1,149 @@
+/* Opmaat — beweging en smalle schermen, voor elke discipline.
+   Hoort bij shared/js/ui.js. Wordt als laatste stylesheet geladen.
+   Alle beweging valt weg met de instelling "Animaties" uit (body.no-anim) en bij
+   de systeemvoorkeur voor minder beweging. */
+
+/* ---------- Beweging ---------- */
+/* Tegels en kaarten komen na elkaar binnen bij het openen van een pagina */
+@keyframes uiIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.page.active .grid-4 > *,.page.active .grid-2 > *,.page.active #fbKpis > *{animation:uiIn .34s cubic-bezier(.2,.7,.3,1) both;}
+.page.active .grid-4 > :nth-child(2),.page.active #fbKpis > :nth-child(2){animation-delay:.05s;}
+.page.active .grid-4 > :nth-child(3),.page.active #fbKpis > :nth-child(3){animation-delay:.1s;}
+.page.active .grid-4 > :nth-child(4),.page.active #fbKpis > :nth-child(4){animation-delay:.15s;}
+.page.active .grid-2 > *{animation-delay:.18s;}
+.page.active .grid-2 > :nth-child(2){animation-delay:.24s;}
+
+/* Het verloop in de dashboardkop beweegt rustig mee */
+@keyframes uiVerloop{from{background-position:0% 100%,100% 0%,0 0;}to{background-position:16% 100%,84% 0%,0 0;}}
+.hero{background-size:130% 130%,130% 130%,100% 100%;animation:uiVerloop 16s ease-in-out infinite alternate;}
+@keyframes uiZweef{from{transform:scaleX(-1) translate(0,0) rotate(0);}to{transform:scaleX(-1) translate(18px,14px) rotate(4deg);}}
+.hero::before{animation:uiZweef 14s ease-in-out infinite alternate;}
+
+/* Processtappen in de zijbalk: afgeronde stappen krijgen een vinkje, de lijn loopt mee */
+.step .stepnum{transition:background .3s,border-color .3s,color .3s,transform .3s;}
+.nav-item.step::before,.nav-item.step::after{transition:background .35s;}
+.nav-item.step.passed .stepnum{background:rgba(0,180,156,.22);border-color:var(--mint);color:transparent;}
+.nav-item.step.passed .stepnum::after{content:'';position:absolute;width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);}
+.nav-item.step.passed::before,.nav-item.step.passed::after,.nav-item.step.active::before{background:var(--mint);}
+@keyframes uiPop{0%{transform:translateY(-50%) scale(1);}45%{transform:translateY(-50%) scale(1.28);}100%{transform:translateY(-50%) scale(1);}}
+.nav-item.step.active .stepnum{animation:uiPop .36s ease;}
+
+/* Kleine reacties op aanraken */
+.btn,.fpill,.qa,.nav-item{transition:background .15s,border-color .15s,color .15s,transform .12s;}
+.btn:active,.fpill:active,.qa:active{transform:scale(.97);}
+.qa{transition:border-color .15s,transform .15s;}
+.qa:hover{transform:translateY(-2px);}
+tbody tr{transition:background .12s;}
+.task{transition:border-color .2s,background .2s,opacity .2s;}
+.task.done .t-t{transition:color .2s;}
+.pbar .fill{transition:width .6s cubic-bezier(.2,.7,.3,1);}
+.pill{transition:background .2s,color .2s;}
+
+/* Inhoud die opnieuw wordt opgebouwd (taal, prijsmodel, soort offerte) vloeit in */
+@keyframes uiWissel{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.ui-wissel{animation:uiWissel .3s ease both;}
+
+/* Bevestiging bij een mijlpaal */
+#uiMijl{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:rgba(16,29,78,.5);opacity:0;pointer-events:none;transition:opacity .25s;}
+#uiMijl.show{opacity:1;pointer-events:auto;}
+#uiMijl .mj{position:relative;overflow:hidden;width:min(420px,88vw);background:var(--vv-verloop);color:#fff;border-radius:18px 18px 18px 64px;padding:34px 34px 32px 40px;transform:translateY(14px) scale(.96);transition:transform .35s cubic-bezier(.2,.8,.3,1.2);}
+#uiMijl.show .mj{transform:none;}
+#uiMijl .mj::before{content:'';position:absolute;right:-90px;top:-120px;width:300px;height:300px;background:var(--vv-lijn-turquoise) center/contain no-repeat;pointer-events:none;}
+#uiMijl svg{width:64px;height:64px;display:block;margin-bottom:16px;position:relative;}
+#uiMijl circle{fill:none;stroke:var(--mint);stroke-width:3;stroke-dasharray:176;stroke-dashoffset:176;}
+#uiMijl path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;}
+#uiMijl.show circle{animation:uiTrek .5s .1s ease forwards;}
+#uiMijl.show path{animation:uiTrek .3s .5s ease forwards;}
+@keyframes uiTrek{to{stroke-dashoffset:0;}}
+#uiMijl b{display:block;font-family:var(--vv-kop);font-weight:800;font-size:26px;line-height:1.15;margin-bottom:8px;position:relative;}
+#uiMijl span{display:block;font-size:14.5px;line-height:1.5;position:relative;}
+#uiMijl .mj-b{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;position:relative;}
+#uiMijl .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);}
+body.no-anim #uiMijl circle,body.no-anim #uiMijl path{stroke-dashoffset:0;}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+  #uiMijl circle,#uiMijl path{stroke-dashoffset:0;}
+}
+
+/* ---------- Smalle schermen ---------- */
+#mTop,#mScrim{display:none;}
+.tablecard,.card:has(> table),.card:has(> .ctable){overflow-x:auto;-webkit-overflow-scrolling:touch;}
+/* de hoofdkolom mag smaller worden dan haar breedste tabel; die tabel schuift dan binnen haar kaart */
+@media (min-width:1081px){.split{grid-template-columns:minmax(0,1fr) 340px;}}
+.split > *,.oc-row > *{min-width:0;}
+.svc,.split .card,.cbox{max-width:100%;}
+.svc-body,.split .card-pad,.split .fsection{overflow-x:auto;}
+
+@media (max-width:1180px){
+  .content{padding:28px 24px 48px;}
+}
+
+/* Tablet en kleiner: de zijbalk wordt een uitklapmenu met een balk bovenaan */
+@media (max-width:960px){
+  #mTop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:300;height:56px;padding:0 12px;background:var(--vv-verloop-staand);background-size:100% 400%;color:#fff;}
+  #mTop .mt-b{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:#fff;border-radius:999px;position:relative;flex-shrink:0;}
+  #mTop .mt-b:active{background:rgba(255,255,255,.14);}
+  #mTop .mt-b svg{width:22px;height:22px;}
+  #mTop img{width:26px;height:26px;}
+  #mTop .mt-n{font-weight:700;font-size:16px;line-height:1.1;}
+  #mTop .mt-n small{display:block;font-weight:400;font-size:11.5px;opacity:.8;}
+  #mTop .mt-s{flex:1;}
+  #mTop .badge-count{position:absolute;top:3px;right:1px;}
+  #mScrim{display:block;position:fixed;inset:0;z-index:410;background:rgba(16,29,78,.5);opacity:0;pointer-events:none;transition:opacity .22s;}
+  body.nav-open #mScrim{opacity:1;pointer-events:auto;}
+  body.nav-open{overflow:hidden;}
+  .app{display:block;}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:420;width:min(300px,86vw);height:100%;height:100dvh;overflow-y:auto;transform:translateX(-104%);transition:transform .26s cubic-bezier(.2,.7,.3,1);}
+  body.nav-open .sidebar{transform:none;}
+  .sidebar .nav-item{padding-top:12px;padding-bottom:12px;}
+  .content{padding:20px 16px 40px;}
+  .oc-top{position:static;}
+  .split,.grid-2,.oc-row{grid-template-columns:1fr;}
+  #page-dashboard .head-actions{display:none;}   /* meldingen en instellingen staan in de balk en het menu */
+}
+
+/* Telefoon */
+@media (max-width:640px){
+  h1{font-size:25px;}
+  .hero{padding:24px 20px 26px 24px;border-radius:14px 14px 14px 40px;}
+  .hero h1{font-size:26px;}
+  .hero::before{right:-230px;top:-170px;}
+  .page-head{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:18px;}
+  .head-actions{flex-wrap:wrap;}
+  .head-actions .btn{flex:1 1 auto;justify-content:center;}
+  .grid-4{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .grid-4 .stat{padding:14px;}
+  .grid-4 .stat .trend{font-size:10.5px;padding:2px 7px;white-space:normal;text-align:right;}
+  .grid-4 .stat .num{font-size:26px;}
+  .qa-grid,.frow,.cset,.cgrid,.aud-model,.fb-grid{grid-template-columns:1fr;}
+  .sumgrid{grid-template-columns:1fr 1fr;padding-left:16px;padding-right:16px;}
+  .card-head{padding:16px 16px 0;flex-wrap:wrap;gap:6px;}
+  .filters{padding:12px 16px;}
+  .search{margin-left:0;flex:1 1 100%;min-width:0;}
+  .tfoot{padding:12px 16px;flex-wrap:wrap;gap:8px;}
+  .fsection{padding-left:16px!important;padding-right:16px!important;}
+  .actionrow{flex-wrap:wrap;margin-left:16px;margin-right:16px;}
+  .actionrow > div:nth-child(2){flex:1 1 60%;}
+  .actionrow .btn,.actionrow .klantrow-done{margin-left:54px;}
+  .task{flex-wrap:wrap;margin-left:16px;margin-right:16px;}
+  .task .t-meta{flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;padding-left:30px;text-align:left;}
+  .act .a-time{white-space:nowrap;}
+  .card.formcard,.card.tablecard{border-radius:12px 12px 12px 28px;}
+  tbody td,thead th{padding-left:12px;padding-right:12px;}
+  #xDrawer{width:100vw;max-width:100vw;}
+  .xd-row{flex-wrap:wrap;gap:4px 16px;}
+  #fbBtn{right:12px;bottom:12px;padding:13px;font-size:0;gap:0;}   /* alleen het icoon; de naam staat in het label voor schermlezers */
+  #fbBtn svg{width:20px;height:20px;}
+  .tablecard > table{min-width:680px;}
+  .toast{left:12px;right:12px;bottom:68px;}
+  .aud-deckbar,.oc-top{padding:10px 12px;}
+  .fb-box{padding:20px 18px;}
+  .kg-select{min-width:0;width:100%;}
+  .pv-top{flex-wrap:wrap;padding:10px 12px;}
+  .pagi{flex-wrap:wrap;}
+}
+@media (max-width:340px){
+  .grid-4,.sumgrid{grid-template-columns:1fr;}
+}
+@media print{#mTop,#mScrim,#uiMijl{display:none!important;}}

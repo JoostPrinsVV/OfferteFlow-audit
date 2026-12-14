@@ -1,9 +1,12 @@
-/* ===== Opmaat Audit — uitbreidingen bovenop app.js =====
+/* ===== Opmaat — basis voor elke discipline, bovenop <discipline>/js/app.js =====
    Meldingen, instellingen, activiteitenlog, klikbare tegels, offertedetail,
-   paginering, opdrachtbevestigingen en onboarding. Wordt na app.js geladen. */
+   paginering, opdrachtbevestigingen en onboarding. Wordt na app.js geladen.
+   Onderdelen die alleen voor Audit gelden, staan achter X_AUD. */
+
+const X_DISC=(location.pathname.match(/\/(accountancy|audit)\//)||[0,'audit'])[1],X_DISC_NAAM=X_DISC.charAt(0).toUpperCase()+X_DISC.slice(1),X_AUD=typeof audSignals==='function'&&typeof AUD_TAAL!=='undefined';
 
 const X$=(s,r)=>(r||document).querySelector(s),X$$=(s,r)=>[...(r||document).querySelectorAll(s)];
-const xLS={get(k,d){try{const v=localStorage.getItem('offertestraat.audit.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('offertestraat.audit.'+k,JSON.stringify(v));}catch(e){}}};
+const xLS={get(k,d){try{const v=localStorage.getItem('offertestraat.'+X_DISC+'.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('offertestraat.'+X_DISC+'.'+k,JSON.stringify(v));}catch(e){}}};
 function xAmt(t){const m=String(t||'').match(/€\s*([\d.]+)(?:,(\d+))?/);return m?+m[1].replace(/\./g,'')+(m[2]?+('0.'+m[2]):0):0;}
 function xToday(){return new Date().toLocaleDateString('nl-NL',{day:'2-digit',month:'short',year:'numeric'}).replace('.','');}
 function xAgo(d){const s=(Date.now()-d.getTime())/1000;if(s<60)return 'zojuist';if(s<3600)return Math.floor(s/60)+' min geleden';if(s<86400)return Math.floor(s/3600)+' uur geleden';return fmtD(d);}
@@ -53,7 +56,7 @@ function renderInst(){
   h+=card('Meldingen','Kies waarvoor je een melding wilt ontvangen',
     Object.entries(NOTIF_TYPES).map(([k,v])=>xSwitch(INST.notif[k],"instSet('notif',this.checked,'"+k+"');notifDerived()",v[0],v[1])).join('')+
     '<div class="frow" style="margin-top:12px"><div class="field"><label>Herinnering bij offerte zonder reactie na (dagen)</label><input type="number" min="1" max="90" value="'+INST.herinnerDagen+'" onchange="instSet(\'herinnerDagen\',Math.max(1,+this.value||14));notifDerived()"></div><div class="field"></div></div>');
-  h+=card('Standaarden Audit','Waarmee een nieuwe auditcalculatie start',
+  if(X_AUD)h+=card('Standaarden Audit','Waarmee een nieuwe auditcalculatie start',
     '<div class="frow"><div class="field"><label>Prijsmodel</label>'+xSel(INST.audModel,{uren:'Uren × tarief',waarde:'Value based'},"instSet('audModel',this.value)")+'</div><div class="field"><label>Taal offerte en rapportage</label>'+xSel(INST.audTaal,AUD_TAAL,"instSet('audTaal',this.value)")+'</div></div>'+
     '<div class="frow"><div class="field"><label>Verslaggevingsstelsel</label>'+xSel(INST.audGaap,AUD_GAAP,"instSet('audGaap',this.value)")+'</div><div class="field"></div></div><div class="chint">Geldt voor nieuwe calculaties; bestaande calculaties houden hun keuzes.</div>');
   h+=card('Gegevens','Lokaal opgeslagen calculaties, meldingen en testbevindingen',
@@ -62,12 +65,12 @@ function renderInst(){
   X$('#instBody').innerHTML=h;
 }
 function xDownload(naam,inhoud,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([inhoud],{type:type||'text/plain'}));a.download=naam;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-function instExport(){const n=Object.keys(STORE.items).length;if(!n){toast('Er zijn nog geen opgeslagen calculaties');return;}xDownload('offertestraat-audit-calculaties.json',JSON.stringify(STORE.items,null,2),'application/json');xLog('Calculaties geëxporteerd ('+n+')');toast(n+' calculatie(s) geëxporteerd');}
+function instExport(){const n=Object.keys(STORE.items).length;if(!n){toast('Er zijn nog geen opgeslagen calculaties');return;}xDownload('opmaat-'+X_DISC+'-calculaties.json',JSON.stringify(STORE.items,null,2),'application/json');xLog('Calculaties geëxporteerd ('+n+')');toast(n+' calculatie(s) geëxporteerd');}
 function instReset(){if(!confirm('Alle instellingen terugzetten naar de standaard?'))return;INST=JSON.parse(JSON.stringify(INST_DEF));xLS.set('instellingen',INST);instApply();renderInst();toast('Instellingen hersteld');}
-function instWipe(){if(!confirm('Alle lokaal opgeslagen calculaties, meldingen, testbevindingen en instellingen van de Audit-omgeving wissen? Dit kan niet ongedaan worden gemaakt.'))return;
-  try{Object.keys(localStorage).filter(k=>k.startsWith('offertestraat.audit.')).forEach(k=>localStorage.removeItem(k));}catch(e){}location.hash='';location.reload();}
+function instWipe(){if(!confirm('Alle lokaal opgeslagen calculaties, meldingen, testbevindingen en instellingen van de omgeving '+X_DISC_NAAM+' wissen? Dit kan niet ongedaan worden gemaakt.'))return;
+  try{Object.keys(localStorage).filter(k=>k.startsWith('offertestraat.'+X_DISC+'.')).forEach(k=>localStorage.removeItem(k));}catch(e){}location.hash='';location.reload();}
 /* nieuwe auditcalculaties starten met de standaarden uit de instellingen */
-var _adInst=audDefaults;audDefaults=function(){const d=_adInst();d.model=INST.audModel;d.taal=INST.audTaal;d.gaap=INST.audGaap;return d;};
+if(X_AUD){const _adInst=audDefaults;audDefaults=function(){const d=_adInst();d.model=INST.audModel;d.taal=INST.audTaal;d.gaap=INST.audGaap;return d;};}
 
 /* ---------- Meldingen ---------- */
 /* De demodata begint bij elke start opnieuw; daarom bewaren we alleen wat je gelezen of verwijderd hebt. */
@@ -88,7 +91,7 @@ function notifDerived(){
     notify('offerte','Offerte '+nr+' wacht op reactie',X$('.cellmain',r).textContent.trim()+' · '+r.children[2].textContent.trim()+' · opvolgen na '+INST.herinnerDagen+' dagen','offertes',id);});
   X$$('#obRows tr').filter(r=>r.dataset.status==='Verzonden').forEach(r=>{const nr=r.children[0].textContent.trim(),id='ob-'+nr;keep.add(id);
     notify('offerte','Opdrachtbevestiging '+nr+' wacht op ondertekening',X$('.prospectcell .cellmain',r).textContent.trim(),'opdrachten',id);});
-  try{if(CALC.entities.some(e=>e.aud)){const s=audSignals();if(s.length){const id='sig-'+CALC.nr;keep.add(id);notify('review',s.length+' signalering'+(s.length>1?'en':'')+' in calculatie '+CALC.nr,s[0].t,'calculatie',id);}}}catch(e){}
+  try{if(X_AUD&&CALC.entities.some(e=>e.aud)){const s=audSignals();if(s.length){const id='sig-'+CALC.nr;keep.add(id);notify('review',s.length+' signalering'+(s.length>1?'en':'')+' in calculatie '+CALC.nr,s[0].t,'calculatie',id);}}}catch(e){}
   Object.entries(ONB).forEach(([naam,o])=>{const u=o.tasks.filter(t=>t.urgent&&t.status!=='done').length;if(u){const id='onb-'+naam;keep.add(id);notify('onboarding',u+' urgente onboardingtaak'+(u>1?'en':'')+' bij '+naam,o.tasks.find(t=>t.urgent&&t.status!=='done').t,'onboarding',id);}});
   NOTIF=NOTIF.filter(n=>!/^(off|ob|sig|onb)-/.test(n.id)||keep.has(n.id));notifSave();notifBadge();
 }

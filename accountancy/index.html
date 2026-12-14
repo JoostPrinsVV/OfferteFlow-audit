@@ -6,7 +6,9 @@
 <title>Opmaat Accountancy — Visser &amp; Visser</title>
 <link rel="icon" type="image/svg+xml" href="../shared/assets/opmaat.svg">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../shared/css/basis.css">
 <link rel="stylesheet" href="../shared/css/vv-2026.css">
+<link rel="stylesheet" href="../shared/css/ui.css">
 <script src="../shared/js/lock.js"></script>
 </head>
 <body>
@@ -111,7 +113,7 @@
     <div class="card">
       <div class="card-head"><div class="card-title"><span class="dot"></span> Snelle acties</div><span style="font-size:12px;color:var(--muted)">Ga direct naar een module</span></div>
       <div class="qa-grid">
-        <button class="qa" onclick="go('prospects')"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="qa-t">Prospects</div><div class="qa-s">Beheer je leads</div></button>
+        <button class="qa" onclick="go('prospects')"><div class="chip mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="qa-t">Leads</div><div class="qa-s">Beheer je leads</div></button>
         <button class="qa" onclick="go('nieuwe-offerte')"><div class="chip teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="qa-t">Offertes</div><div class="qa-s">Maak en verstuur offertes</div></button>
         <button class="qa" onclick="go('opdrachten')"><div class="chip crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="qa-t">Opdrachtbevestigingen</div><div class="qa-s">Bevestig opdrachten</div></button>
         <button class="qa" onclick="go('onboarding')"><div class="chip navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div><div class="qa-t">Onboarding</div><div class="qa-s">Start onboarding trajecten</div></button>
@@ -134,8 +136,8 @@
 <section class="page" id="page-prospects">
   <div class="page-head">
     <div>
-      <h1>Prospects</h1>
-      <div class="page-sub">Beheer je leads en potentiële klanten.</div>
+      <h1>Leads</h1>
+      <div class="page-sub">Beheer je leads en potentiële klanten. Klik op een lead voor de details en de volgende stap.</div>
     </div>
     <div class="head-actions">
       <button class="btn btn-primary" onclick="go('nieuwe-prospect')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nieuwe prospect</button>
@@ -920,6 +922,7 @@
 <script src="../shared/js/vva-assets.js"></script>
 <script src="../shared/js/vv-serif-font.js"></script>
 <script src="js/app.js"></script>
-<script src="../shared/js/tiles.js"></script>
+<script src="../shared/js/app-extra.js"></script>
+<script src="../shared/js/ui.js"></script>
 </body>
 </html>
