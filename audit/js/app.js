@@ -1955,7 +1955,7 @@ function renderAudit(){
     '<div class="field"><label>Soort opdracht</label>'+sel('audit.soort',AUD_SOORT,A.soort)+'</div>'+
     (A.soort==='assurance'?'<div class="field"><label>Onderwerp assurance-opdracht</label>'+inp('audit.assuranceOms',A.assuranceOms,'','s',' placeholder="Bijv. subsidieverantwoording, ISAE 3402"')+'</div>':'')+
     '<div class="field"><label>Verslaggevingsstelsel</label>'+sel('audit.gaap',AUD_GAAP,A.gaap)+'</div>'+
-    '<div class="field"><label>Taal offerte en rapportage</label>'+sel('audit.taal',AUD_TAAL,A.taal)+(A.taal==='en'?'<div class="hint">Engelse offerteteksten volgen in een volgende stap; de keuze wordt al vastgelegd.</div>':'')+'</div>'+
+    '<div class="field"><label>Taal offerte en rapportage</label>'+sel('audit.taal',AUD_TAAL,A.taal)+(A.taal==='en'?'<div class="hint">De auditofferte krijgt Engelse standaardteksten en bedragen in Engelse notatie.</div>':'')+'</div>'+
     '<div class="field"><label>Eerstejaars of terugkerend</label>'+sel('audit.eerste',{1:'Eerstejaarsopdracht',0:'Terugkerende opdracht'},A.eerste?1:0,'n')+'</div>'+
     '<div class="field"><label>Boekjaar</label>'+inp('audit.boekjaar',A.boekjaar,'','s')+'</div>'+
     '<div class="field"><label>Toelichting controleobject (optioneel)</label>'+inp('audit.object',A.object,'','s',' placeholder="Bijv. geconsolideerde jaarrekening"')+'</div>'+
