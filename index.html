@@ -31,6 +31,8 @@ main{flex:1;margin-top:-96px;position:relative;z-index:2;padding-bottom:56px;}
 .tile p{margin:0 0 22px;font-size:14.5px;line-height:1.6;flex:1;}
 .tile .go{align-self:flex-start;background:var(--navy);color:#fff;font-weight:600;font-size:14px;padding:9px 20px;border-radius:999px;}
 .tile:hover .go{background:var(--crimson);}
+.sec{font-family:var(--vv-kop);font-weight:800;font-size:24px;margin:38px 0 16px;color:var(--navy);}
+.tile.breed{background:#fff;}
 .tag{align-self:flex-start;font-size:12px;font-weight:600;color:var(--mint-dark);border:1px solid var(--mint-dark);padding:2px 12px;border-radius:999px;margin-bottom:14px;}
 footer{font-size:12px;padding:20px 28px;text-align:center;color:var(--navy);}
 @media (max-width:640px){.top{border-bottom-left-radius:56px}.intro{padding:32px 0 130px}}
@@ -43,7 +45,7 @@ footer{font-size:12px;padding:20px 28px;text-align:center;color:var(--navy);}
   <div class="intro">
     <span class="lbl">Visser &amp; Visser</span>
     <h1>Met welke discipline ga je aan de slag?</h1>
-    <p class="lead">Kies je omgeving. Elke discipline heeft een eigen omgeving, van lead tot onboarding, met eigen opgeslagen calculaties en testbevindingen.</p>
+    <p class="lead">Kies je omgeving. Elke discipline heeft een eigen omgeving, van lead tot onboarding. Het beheerdersdashboard laat alles over de disciplines heen zien.</p>
   </div>
 </div></div>
 <main><div class="in">
@@ -61,8 +63,24 @@ footer{font-size:12px;padding:20px 28px;text-align:center;color:var(--navy);}
       <span class="go">Open Audit</span>
     </a>
   </div>
+  <h2 class="sec">Over alle disciplines</h2>
+  <div class="grid">
+    <a class="tile breed" href="overzicht/">
+      <span class="tag">Beheer</span>
+      <h2>Beheerdersdashboard</h2>
+      <p>Alle offertes per discipline, openstaande workflows en wat opvolging vraagt, in één overzicht.</p>
+      <span class="go">Open het dashboard</span>
+    </a>
+    <a class="tile breed" href="overzicht/#bevindingen">
+      <span class="tag" id="fbTag">Testen</span>
+      <h2>Testbevindingen</h2>
+      <p>Alle meldingen van testers uit alle disciplines: beoordelen, een status geven en exporteren.</p>
+      <span class="go">Open de testbevindingen</span>
+    </a>
+  </div>
 </div></main>
 <footer>Prototype · Visser &amp; Visser</footer>
+<script>try{var n=["accountancy","audit","algemeen"].reduce(function(s,d){return s+JSON.parse(localStorage.getItem("offertestraat."+d+".bevindingen")||"[]").filter(function(i){return (i.status||"Nieuw")==="Nieuw";}).length;},0);if(n)document.getElementById("fbTag").textContent=n+" nieuw";}catch(e){}</script>
 <script>var VVA={bg:''};/* de fontloader verwacht de huisstijl-assets; op deze pagina is alleen het kopfont nodig */</script>
 <script src="shared/js/vv-serif-font.js"></script>
 </body>

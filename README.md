@@ -37,6 +37,8 @@ laden gedeelde bestanden uit `shared/`.
 | `<discipline>/css/app.css` | Styling (huisstijlkleuren als CSS-variabelen in `:root`) |
 | `<discipline>/js/app.js` | Applicatielogica van die omgeving |
 | `audit/js/audit-config.js` | Audit-instellingen: soorten opdracht, stelsels, standaardtarieven en het value based pricing-model (parameters, categorieën, score guidance) |
+| `overzicht/` | Beheerdersdashboard over alle disciplines: offertes per discipline, openstaande workflows en opvolging, en alle testbevindingen. Leest wat de disciplines in de browser bewaren |
+| `shared/js/seed.js` | De lijst met disciplines en de demogegevens die zowel de disciplines als het dashboard gebruiken |
 | `shared/js/app-extra.js` | Basis voor elke discipline, bovenop `app.js`: meldingen, instellingen, activiteitenlog, klikbare tegels, offertedetail, paginering, opdrachtbevestigingen en onboarding. Wat alleen voor Audit geldt, staat achter `X_AUD` |
 | `shared/css/basis.css` | Stijl bij `app-extra.js`: zijpaneel, meldingen, instellingen en tegels |
 | `shared/js/staat.js` | Bewaart leads, offertes, opdrachtbevestigingen, onboarding, reviews, meldingen en het logboek in de browser, per discipline. Zorgt ook dat een nieuwe lead in elke keuzelijst van de flow staat |

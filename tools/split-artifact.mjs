@@ -88,7 +88,7 @@ html = replaceOnce(html,
   'merknaam in sidebar');
 html = replaceOnce(html,
   '  </div>\n  <nav class="nav">',
-  '  </div>\n  <a class="disc-switch" href="../" title="Terug naar de keuze van discipline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Andere discipline</a>\n  <nav class="nav">',
+  '  </div>\n  <a class="disc-switch" href="../" title="Terug naar de startpagina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Startpagina</a>\n  <nav class="nav">',
   'begin van de navigatie');
 
 // 6. Script: VVA-assets en VV Serif-fontloader naar shared/, rest naar <discipline>/js/app.js.
@@ -118,7 +118,7 @@ html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
   '<script src="../shared/js/vv-serif-font.js"></script>\n' +
   '<script src="js/app.js"></script>\n' +
-  (disc === 'accountancy' ? '<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/staat.js"></script>\n<script src="../shared/js/review.js"></script>\n<script src="../shared/js/opties.js"></script>\n<script src="../shared/js/variabelen.js"></script>\n<script src="../shared/js/ui.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
+  (disc === 'accountancy' ? '<script src="../shared/js/seed.js"></script>\n<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/staat.js"></script>\n<script src="../shared/js/review.js"></script>\n<script src="../shared/js/opties.js"></script>\n<script src="../shared/js/variabelen.js"></script>\n<script src="../shared/js/ui.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
 html = html.replace('<h1>Prospects</h1>', '<h1>Leads</h1>').replace('<div class="qa-t">Prospects</div>', '<div class="qa-t">Leads</div>');
 
 // Tikfout uit de artifact herstellen: knop "Bedrijfspresentatie delen" bij twee leads.

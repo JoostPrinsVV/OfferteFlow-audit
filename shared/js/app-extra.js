@@ -26,6 +26,8 @@ const X_ICO={
   arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
 };
 
+function stSaveNu(){try{if(typeof stSave==='function')stSave();}catch(e){}}
+
 /* ---------- Zijpaneel (drawer) ---------- */
 document.body.insertAdjacentHTML('beforeend','<div id="xOverlay" onclick="drawerClose()"></div><aside id="xDrawer" role="dialog" aria-modal="true" aria-labelledby="xdTitle"><div class="xd-head"><b id="xdTitle"></b><button class="iconbtn" onclick="drawerClose()" title="Sluiten" aria-label="Sluiten">&times;</button></div><div id="xdBody"></div></aside>');
 function drawerOpen(title,html){X$('#xdTitle').textContent=title;X$('#xdBody').innerHTML=html;document.body.classList.add('xd-open');const f=X$('#xdBody input,#xdBody select,#xdBody textarea,#xdBody button');if(f)setTimeout(()=>f.focus({preventScroll:true}),260);}
@@ -165,7 +167,7 @@ function xOffData(tr){const lead=leadRow(X$('.cellmain',tr).textContent.trim());
 X$('#offRows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)OFFD=xOffData(tr);},true);
 X$('#prospectRows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const naam=X$('.cellmain',tr).textContent.trim(),o=offRow(naam);
   OFFD=o?xOffData(o):(naam===OFFD_DEF.naam?null:{naam,nr:'Offerte',bedrag:'—',status:'Verzonden',vestiging:tr.dataset.vestiging||'',datum:'',contact:tr.children[1].textContent.trim()});},true);
-const XK={klant:new Set(['De Groot Advies B.V.','Kwekerij Westland Fresh']),ob:new Map()};
+const XK={klant:new Set(KLANT_SEED),ob:new Map()};
 function xAR(chip,ico,t,s,btn){return '<div class="actionrow"><div class="chip '+chip+'">'+X_ICO[ico]+'</div><div><div class="ar-t">'+t+'</div><div class="ar-s">'+s+'</div></div>'+btn+'</div>';}
 function detailFill(){
   const d=OFFD||OFFD_DEF,sec=X$('#page-offerte-detail'),cards=X$$(':scope > .card',sec),acc=d.status==='Geaccepteerd';
@@ -250,11 +252,7 @@ function obNew(){
 function obNewGo(i){const k=obNew.kand[i],nr=obCreate(k.naam,k.nr,k.bedrag);if(!nr)return;obRefresh();drawerClose();toast('Opdrachtbevestiging '+nr+' aangemaakt voor '+k.naam);const tr=obFind(nr);if(tr)obOpen(tr);}
 
 /* ---------- Onboarding ---------- */
-function onbStd(d){return [{t:'Gegevens aangeleverd om onboarding te kunnen starten',s:'Controleer of alle benodigde klantgegevens zijn ontvangen voor de start van het onboardingproces.',wie:'Mark T.',datum:d[0],status:'doing'},
-  {t:'Cliëntonderzoek is afgerond',s:'Voer het cliëntonderzoek uit conform de compliance-vereisten en documenteer de resultaten.',wie:'Sophie K.',datum:d[1],status:'open'},
-  {t:'AFAS en Ilse entiteiten zijn aangemaakt',s:'Maak de benodigde entiteiten aan in AFAS en Ilse zodat de administratie kan worden gestart.',wie:'Lisa M.',datum:d[2],status:'open'}];}
-const ONB={'Bakkerij van Dijk B.V.':{start:'15 jan 2025',tasks:onbStd(['20 jan 2025','25 jan 2025','28 jan 2025'])},
-  'De Groot Advies B.V.':{start:'10 feb 2025',tasks:(()=>{const t=onbStd(['14 feb 2025','20 feb 2025','24 feb 2025']);t[0].status='done';t[1].status='doing';return t;})()}};
+const ONB=ONB_SEED();   // beginstand uit shared/js/seed.js
 let ONB_CUR='Bakkerij van Dijk B.V.',ONB_F='alle';
 const ONB_ST={open:['Open','p-gray'],doing:['In uitvoering','p-teal'],done:['Voltooid','p-mint']};
 (function onbInit(){const sec=X$('#page-onboarding'),sels=X$$('select',sec);sels[0].id='onbKlant';sels[1].id='onbStatus';
@@ -350,6 +348,7 @@ function xEnter(p){
   }catch(e){console.error(e);}
 }
 var _goX=go;go=function(p,noHist){
+  if(p==='bevindingen'){stSaveNu();location.href='../overzicht/#bevindingen';return;}   // overzicht van testbevindingen staat in het beheerdersdashboard
   if(!document.getElementById('page-'+p))p='dashboard';
   if(p==='herbevestig'&&noHist)p='opdrachten';   // zonder gekozen opdrachtbevestiging valt er niets te herbevestigen
   drawerClose();_goX(p);
