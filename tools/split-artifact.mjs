@@ -118,7 +118,7 @@ html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
   '<script src="../shared/js/vv-serif-font.js"></script>\n' +
   '<script src="js/app.js"></script>\n' +
-  (disc === 'accountancy' ? '<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/staat.js"></script>\n<script src="../shared/js/review.js"></script>\n<script src="../shared/js/variabelen.js"></script>\n<script src="../shared/js/ui.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
+  (disc === 'accountancy' ? '<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/staat.js"></script>\n<script src="../shared/js/review.js"></script>\n<script src="../shared/js/opties.js"></script>\n<script src="../shared/js/variabelen.js"></script>\n<script src="../shared/js/ui.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
 html = html.replace('<h1>Prospects</h1>', '<h1>Leads</h1>').replace('<div class="qa-t">Prospects</div>', '<div class="qa-t">Leads</div>');
 
 // Tikfout uit de artifact herstellen: knop "Bedrijfspresentatie delen" bij twee leads.

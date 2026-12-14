@@ -212,6 +212,7 @@ function audPvAkkoord(){
   if(c1)c1.innerHTML=en?'<p>'+(A.model==='waarde'?'Fixed fee':'Fee')+' per year <b>'+aAmt(R.base)+'</b>'+(R.init?' and a one-off first-year fee of <b>'+aAmt(R.init)+'</b>':'')+', excluding VAT.</p><p>Once you agree, we start our client acceptance procedures and you receive the engagement letter.</p>'
     :'<p>'+(A.model==='waarde'?'Vaste prijs':'Honorarium')+' per jaar <b>'+aAmt(R.base)+'</b>'+(R.init?' en eenmalig in het eerste jaar <b>'+aAmt(R.init)+'</b>':'')+', exclusief btw.</p><p>Met je akkoord starten we het cliëntonderzoek en ontvang je de opdrachtbevestiging.</p>';
   if(en&&ak){const f=sl.querySelector('.pv-form');f.innerHTML='<h3>Thank you, '+hx(ak.naam.split(' ')[0])+'!</h3><p>Your agreement was recorded on '+new Date(ak.d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'. We will be in touch shortly.</p>';}
+  if(typeof optAkkoordTekst==='function')optAkkoordTekst();   // met opties: de gekozen samenstelling in plaats van alleen het honorarium
 }
 (function(){
   const pr=pvRender;pvRender=function(){pr.apply(this,arguments);try{if(!audDeckOn())return;audPvAkkoord();const pv=document.getElementById('pv');

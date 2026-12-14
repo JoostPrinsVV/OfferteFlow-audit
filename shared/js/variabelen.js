@@ -63,6 +63,9 @@ function vrBouw(){
     items:D.fiscOv.map((f,i)=>vrItem('fov.'+i,f.t,'€',vrOvr(VR_CD.fiscOv,i,f.p)))});
   G.push({id:'eenmalig',soort:'product',t:'Eenmalige producten',geldt:'direct',door:'Keuzelijst bij extra inrichting in de eenmalige kosten.',
     items:EEN_PRODUCTEN.map((p,i)=>vrItem('eenp.'+i,p[0],'€',vrObj(p,1)))});
+  if(typeof OPT_CAT!=='undefined')G.push({id:'opties',soort:'product',t:'Opties voor de klant (interactieve offerte)',geldt:'nieuw',
+    door:'De standaardprijs waarmee een optie uit de catalogus aan een offerte wordt toegevoegd. Voorbeeldprijzen; per offerte aan te passen.',
+    items:OPT_CAT.map(c=>vrItem('opt.'+c.k,c.t+(c.freq==='een'?' (eenmalig)':' (per jaar)'),'€',vrObj(c,'prijs')))});
   if(X_AUD){
     G.push({id:'aud-tarieven',soort:'audit',t:'Audit: uurtarieven',geldt:'direct',door:'De standaardtarieven per rol. Een afwijkend tarief in een calculatie wordt gesignaleerd voor de review.',
       items:Object.keys(AUD_ROLLEN).map(k=>vrItem('aud.rate.'+k,AUD_ROLLEN[k],'€',vrObj(AUD_TARIEF_DEF,k)))});
