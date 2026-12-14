@@ -69,3 +69,10 @@ thead th{background:#F1F8FA;}
 .pv-login{border-radius:18px 18px 18px 56px;box-shadow:none;}
 
 @media print{.sidebar,.hero::before{display:none!important;}}
+
+/* Testbevinding melden: duidelijk herkenbaar als formulier voor testers */
+.fb-box{border-top:6px solid var(--mint);border-radius:16px 16px 16px 48px;box-shadow:none;}
+.fb-tag{display:inline-block;background:var(--mint);color:var(--navy);font-size:12px;font-weight:700;padding:3px 14px;border-radius:999px;margin-bottom:10px;}
+.fb-note{background:#F1F8FA;border:1px solid #DCE7EA;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;color:var(--navy);margin:8px 0 8px;}
+#fbBtn{background:var(--navy);}
+#fbBtn:hover{background:var(--vv-deep);}

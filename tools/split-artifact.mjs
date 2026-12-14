@@ -108,6 +108,9 @@ const nKeys = (appJs.match(/'offertestraat\./g) || []).length;
 if (!nKeys) fail('geen localStorage-sleutels gevonden');
 appJs = appJs.replaceAll("'offertestraat.", `'offertestraat.${disc}.`);
 appJs = appJs.replaceAll('OfferteStraat', 'Opmaat');   // de app heet Opmaat
+// Het meldformulier is voor testers: dat moet uit de teksten blijken.
+appJs = appJs.replace('<h2>Bevinding melden</h2>', '<span class="fb-tag">Testomgeving</span><h2>Testbevinding melden</h2><div class="fb-note"><b>Dit formulier is voor testers van Opmaat.</b> Meld hier wat in de app niet werkt, onduidelijk is of beter kan. Je melding gaat naar het ontwikkelteam, niet naar een klant of collega.</div>')
+  .replaceAll('>Versturen<', '>Testbevinding versturen<').replace(/(?<!Test)Bevinding melden/g, 'Testbevinding melden');
 out(`${disc}/js/app.js`, appJs);
 html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
@@ -119,7 +122,7 @@ html = html.replace(scriptRe,
 html = html.replaceAll("go(\\'presentatie\\')", "go('presentatie')");
 
 // Naam en logo van de app: Opmaat.
-html = html.replaceAll('OfferteStraat', 'Opmaat')
+html = html.replace(/(?<!Test)Bevinding melden/g, 'Testbevinding melden').replaceAll('OfferteStraat', 'Opmaat')
   .replace('<img src="../shared/assets/logo-vv.png" alt="Visser & Visser">', '<img src="../shared/assets/opmaat-wit.svg" alt="Opmaat">')
   .replace('</title>', '</title>\n<link rel="icon" type="image/svg+xml" href="../shared/assets/opmaat.svg">');
 

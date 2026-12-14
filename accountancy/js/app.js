@@ -1980,7 +1980,7 @@ function fbOpen(){
   let naam='';try{naam=localStorage.getItem('offertestraat.accountancy.tester')||'';}catch(e){}
   if(!naam&&FB.me&&FB.me.name)naam=FB.me.name;
   const box=document.getElementById('fbBox');
-  box.innerHTML='<h2>Bevinding melden</h2><div class="cellsub">Eén onderwerp per melding. Kijk eerst bij Testbevindingen of het al gemeld is.</div>'+
+  box.innerHTML='<span class="fb-tag">Testomgeving</span><h2>Testbevinding melden</h2><div class="fb-note"><b>Dit formulier is voor testers van Opmaat.</b> Meld hier wat in de app niet werkt, onduidelijk is of beter kan. Je melding gaat naar het ontwikkelteam, niet naar een klant of collega.</div><div class="cellsub">Eén onderwerp per melding. Kijk eerst bij Testbevindingen of het al gemeld is.</div>'+
    '<div class="fb-ctx">Scherm: <b>'+fbEsc(pg)+'</b> · Rol: <b>'+fbEsc(FB.draft.rol)+'</b>'+(ctx.lead?' · Lead: <b>'+fbEsc(ctx.lead)+'</b>':'')+'<br>Dit wordt automatisch meegestuurd.</div>'+
    '<div class="fb-grid"><div class="field full"><label>Jouw naam <span class="req">*</span></label><input id="fbNaam" value="'+fbEsc(naam)+'" placeholder="Voor- en achternaam"></div>'+
    '<div class="field"><label>Type <span class="req">*</span></label><select id="fbType">'+fbOpts(FB_TYPES,'Fout')+'</select></div>'+
@@ -1988,7 +1988,7 @@ function fbOpen(){
    '<div class="field full"><label>Scherm</label><select id="fbScherm">'+fbOpts([...new Set([pg,'Klantweergave (voorstelpagina)',...Object.values(FB_SCHERM),'Algemeen / hele tool'])],pg)+'</select></div>'+
    '<div class="field full"><label>Wat zie je? <span class="req">*</span></label><textarea id="fbWat" placeholder="Wat deed je en wat gebeurde er? Noem het veld, bedrag of de knop."></textarea></div>'+
    '<div class="field full"><label>Wat had je verwacht of wat stel je voor?</label><textarea id="fbVerw" placeholder="Hoe moet het volgens jou werken?"></textarea></div></div>'+
-   '<div class="fb-act"><button class="btn btn-ghost" onclick="fbClose()">Annuleren</button><button class="btn btn-primary" id="fbSend" onclick="fbSubmit()">Versturen</button></div>';
+   '<div class="fb-act"><button class="btn btn-ghost" onclick="fbClose()">Annuleren</button><button class="btn btn-primary" id="fbSend" onclick="fbSubmit()">Testbevinding versturen</button></div>';
   document.getElementById('fbModal').classList.add('open');
   setTimeout(()=>document.getElementById(naam?'fbWat':'fbNaam').focus(),30);
 }
@@ -2033,7 +2033,7 @@ function fbRender(){
       '<td><span class="fb-tag fb-t">'+fbEsc(i.type)+'</span><br><span class="fb-tag fb-p-'+fbEsc(i.prio)+'" style="margin-top:5px">'+fbEsc(FB_PRIO[i.prio]||i.prio)+'</span></td>'+
       '<td><div class="cellmain" style="font-weight:600">'+fbEsc(i.tester)+'</div><div class="cellsub">'+(d?d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):'')+'</div></td>'+
       '<td>'+(FB.owner?'<select onchange="fbSet(\''+i.id+'\',\'status\',this.value)">'+fbOpts(FB_STATUS,st)+'</select><textarea placeholder="Notitie / reactie" onchange="fbSet(\''+i.id+'\',\'notitie\',this.value.trim())">'+fbEsc(i.notitie||'')+'</textarea>':'<div class="fb-st">'+fbEsc(st)+'</div>'+(i.notitie?'<div class="cellsub" style="white-space:pre-wrap;max-width:200px;margin-top:4px">'+fbEsc(i.notitie)+'</div>':''))+'</td></tr>';}).join('')
-   :'<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--muted)">'+(FB.items.length?'Geen meldingen met deze filters.':'Nog geen bevindingen gemeld. Gebruik de rode knop <b>Bevinding melden</b> rechtsonder.')+'</td></tr>';
+   :'<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--muted)">'+(FB.items.length?'Geen meldingen met deze filters.':'Nog geen bevindingen gemeld. Gebruik de rode knop <b>Testbevinding melden</b> rechtsonder.')+'</td></tr>';
 }
 function fbV(id){const e=document.getElementById(id);return e?e.value:'';}
 async function fbExport(){
