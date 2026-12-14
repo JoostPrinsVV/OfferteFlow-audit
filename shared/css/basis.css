@@ -183,3 +183,22 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .opt-som .pv-btn{background:var(--crimson);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;}
 .opt-som .pv-btn:hover{background:var(--crimson-dark);}
 body:has(#pv.open) #fbBtn{display:none;}
+
+/* Zijpaneel: ronde afwerking zoals de rest van de huisstijl */
+#xDrawer{border-radius:28px 0 0 28px;overflow:hidden;}
+.xd-head{border-radius:0 0 0 44px;padding:22px 20px 22px 26px;}
+.xd-head .iconbtn{border-radius:999px;width:34px;height:34px;}
+.xd-sel{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--navy);max-width:60%;}
+.xd-row:has(.xd-sel){align-items:center;}
+.lead-br{color:var(--teal-dark);}
+/* Vervolgstappen bij een lead */
+.ls{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:14px 14px 14px 26px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap;}
+.ls.nu{border-color:var(--mint);background:#F4FBFA;}
+.ls-n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--navy);color:var(--navy);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ls.klaar .ls-n{background:var(--mint);border-color:var(--mint);}
+.ls.klaar .ls-n::after{content:'';width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);}
+.ls-b{flex:1;min-width:180px;}
+.ls-b b{display:block;color:var(--navy);font-size:14px;}
+.ls-b span:not(.pill){display:block;font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:2px;}
+.ls .btn{margin-left:38px;padding:7px 14px;}
+@media (max-width:640px){#xDrawer{border-radius:0;}}

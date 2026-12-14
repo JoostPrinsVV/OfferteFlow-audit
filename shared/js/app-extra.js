@@ -302,15 +302,37 @@ startOnb=function(naam,stil){naam=naam||(OFFD||OFFD_DEF).naam;
     if(!stil)toast('Onboarding gestart — klantgegevens doorgestuurd naar het onboardingteam');}
   ONB_CUR=naam;ONB_F='alle';go('onboarding');};
 
-/* ---------- Leads: detailpaneel ---------- */
-function leadOpen(tr){const naam=X$('.cellmain',tr).textContent.trim(),q=naam.replace(/'/g,"\\'"),c=tr.children;
-  drawerOpen(naam,xRow('Contact',hx(c[1].textContent.trim()||'—'))+xRow('Status',c[2].innerHTML)+xRow('Binnengekomen via',hx((typeof BRONNEN!=='undefined'&&BRONNEN[tr.dataset.bron])||'—'))+xRow('Vestiging',hx(tr.dataset.vestiging||'—'))+xRow('Toegevoegd',hx(c[c.length-2].textContent.trim()))+
-    '<div class="xd-sub">Volgende stap</div><div class="xd-actions col"><button class="btn btn-ghost" onclick="leadGo(\''+q+'\',\'presentatie\')">2 · Bedrijfspresentatie</button><button class="btn btn-ghost" onclick="leadGo(\''+q+'\',\'calculatie\')">3 · Calculatie</button><button class="btn btn-mint" onclick="leadGo(\''+q+'\',\'offerte\')">4 · Offerte</button></div>');}
+/* ---------- Leads: detailpaneel, branche en invoer van een nieuwe lead ---------- */
+const BRANCHES=['Bouw en installatie','Handel en groothandel','Industrie en productie','Zakelijke dienstverlening','Zorg en welzijn','Transport en logistiek','Agrarisch en food','Horeca en recreatie','ICT en technologie','Vastgoed','Onderwijs en non-profit','Overig'];
+function leadBranche(tr,v){if(v)tr.dataset.branche=v;else tr.removeAttribute('data-branche');
+  const cel=X$('.prospectcell > div:last-child',tr)||tr.children[0];X$$('.lead-br',cel).forEach(el=>cel.removeChild(el));
+  if(v)cel.insertAdjacentHTML('beforeend','<div class="cellsub lead-br">'+hx(v)+'</div>');}
+function leadBrancheZet(naam,v){const tr=leadRow(naam);if(!tr)return;leadBranche(tr,v);xLog('Branche van '+naam+' gezet op '+(v||'onbekend'));toast(v?'Branche: '+v:'Branche gewist');}
+/* nieuwe lead: datum als datumkiezer en een veld voor de branche */
+(function(){
+  const d=X$('#np-datum');if(d){d.type='date';d.removeAttribute('placeholder');d.max=new Date().toISOString().slice(0,10);}
+  const kvk=X$$('#page-nieuwe-prospect .field').find(f=>/KvK-nummer/.test(f.textContent)),rij=kvk&&kvk.closest('.frow');
+  if(rij&&!X$('#np-branche'))rij.insertAdjacentHTML('afterend','<div class="frow"><div class="field"><label>Branche</label><select id="np-branche"><option value="">Nog onbekend</option>'+BRANCHES.map(b=>'<option>'+b+'</option>').join('')+'</select><div class="hint">In welke branche is de prospect actief? Je ziet dit terug in de lijst en bij de lead.</div></div><div class="field"></div></div>');
+  const sp=saveProspect;saveProspect=function(){const br=(X$('#np-branche')||{}).value||'',naam=(X$('#np-bedrijf')||{}).value.trim(),r=sp.apply(this,arguments);
+    try{const tr=naam&&leadRow(naam);if(tr&&br&&!tr.dataset.branche)leadBranche(tr,br);}catch(e){}return r;};
+})();
+/* de vervolgstappen: wat is gedaan, wat is de logische volgende stap */
+function leadStappen(naam){const calc=!!STORE.items[naam],off=offRow(naam),pres=AUDIT.some(a=>/presentatie/i.test(a.wat)&&a.wat.includes(naam));
+  return [{k:'presentatie',n:2,t:'Bedrijfspresentatie',s:'Optioneel. Deel vooraf de presentatie van Visser & Visser, zodat de prospect weet wie we zijn.',klaar:pres,knop:'Presentatie delen'},
+    {k:'calculatie',n:3,t:'Calculatie',s:calc?'Er is een calculatie opgeslagen. Je kunt haar nog aanpassen.':'Hier bereken je de prijs. De offerte wordt uit de calculatie opgebouwd, dus dit is de normale volgende stap.',klaar:calc,knop:calc?'Calculatie openen':'Calculatie starten'},
+    {k:'offerte',n:4,t:'Offerte',s:off?'Er is een offerte voor deze lead. Open haar om verder te gaan.':calc?'De concept-offerte staat klaar, opgebouwd uit de calculatie.':'Maak eerst de calculatie. Alleen als je de prijs al weet, kun je een losse offerte zonder calculatie maken.',klaar:!!off&&off.dataset.status!=='Concept',knop:off||calc?'Offerte openen':'Losse offerte maken',los:!off&&!calc}];}
+function leadOpen(tr){const naam=X$('.cellmain',tr).textContent.trim(),q=naam.replace(/'/g,"\\'"),c=tr.children,st=leadStappen(naam),volgende=st.find(x=>!x.klaar&&!x.los&&x.k!=='presentatie')||st.find(x=>!x.klaar&&!x.los)||st[2];
+  drawerOpen(naam,xRow('Contact',hx(c[1].textContent.trim()||'—'))+xRow('Status',c[2].innerHTML)+
+    '<div class="xd-row"><span>Branche</span><select class="xd-sel" aria-label="Branche" onchange="leadBrancheZet(\''+q+'\',this.value)"><option value="">Nog onbekend</option>'+BRANCHES.map(b=>'<option'+(tr.dataset.branche===b?' selected':'')+'>'+b+'</option>').join('')+(tr.dataset.branche&&!BRANCHES.includes(tr.dataset.branche)?'<option selected>'+hx(tr.dataset.branche)+'</option>':'')+'</select></div>'+
+    xRow('Binnengekomen via',hx((typeof BRONNEN!=='undefined'&&BRONNEN[tr.dataset.bron])||'—'))+xRow('Vestiging',hx(tr.dataset.vestiging||'—'))+xRow('Toegevoegd',hx(c[c.length-2].textContent.trim()))+
+    '<div class="xd-sub">Vervolgstappen</div><div class="chint" style="margin:0 0 10px">Stap 1 is deze lead. Je hoeft niet elke stap te doen, maar de offerte wordt opgebouwd uit de calculatie.</div>'+
+    st.map(x=>'<div class="ls'+(x.klaar?' klaar':'')+(x===volgende?' nu':'')+'"><span class="ls-n" aria-hidden="true">'+(x.klaar?'':x.n)+'</span><div class="ls-b"><b>'+x.t+(x===volgende?' <span class="pill p-mint">volgende stap</span>':x.klaar?' <span class="pill p-gray">gedaan</span>':'')+'</b><span>'+x.s+'</span></div>'+
+      '<button class="btn '+(x===volgende?'btn-mint':'btn-ghost')+'" onclick="leadGo(\''+q+'\',\''+x.k+'\')">'+x.knop+'</button></div>').join(''));}
 function xPick(id,naam){const s=X$('#'+id);if(!s)return false;const o=[...s.options].find(x=>x.value===naam||x.textContent.trim()===naam);if(!o)return false;s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return true;}
 function leadGo(naam,stap){drawerClose();
   if(stap==='presentatie'){go('presentatie');if(!xPick('presProspect',naam))toast(naam+' staat nog niet in de lijst van deze vestiging');}
   else if(stap==='calculatie'){if(STORE.items[naam])stOpenCalc(naam);else{go('calculatie');xPick('calcProspect',naam);}}
-  else{const o=offRow(naam);if(o)o.click();else{go('nieuwe-offerte');xPick('offProspect',naam);}}}
+  else{const o=offRow(naam);if(STORE.items[naam]&&typeof stOpenConcept==='function')stOpenConcept(naam);else if(o)o.click();else{go('nieuwe-offerte');xPick('offProspect',naam);}}}
 X$('#prospectRows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr&&!e.target.closest('button,a,input,select'))leadOpen(tr);});
 
 /* ---------- Tegels op overige pagina's ---------- */
@@ -340,6 +362,7 @@ function xEnter(p){
     if(p==='onboarding')onbRender();
     if(p==='instellingen')renderInst();
     if(p==='nieuwe-offerte')offProspectSync();
+    if(p==='nieuwe-prospect'){const d=X$('#np-datum');if(d&&!d.value)d.value=new Date().toISOString().slice(0,10);}
     if(p==='klantinfo')tilesKlantinfo();
     if(p==='bestuur')renderBestuur();
     if(p==='beheer')renderBeheer();
