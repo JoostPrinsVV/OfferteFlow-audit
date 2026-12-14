@@ -384,7 +384,7 @@ var _goX=go;go=function(p,noHist){
   xEnter(p);
 };
 window.addEventListener('popstate',()=>go(location.hash.slice(1)||'dashboard',true));
-var _suX=switchUser;switchUser=function(id){_suX(id);const p=xActive();const nav=X$('.nav-item[data-nav="'+(navMap[p]||p)+'"]');if(nav&&nav.style.display==='none'){go('dashboard');return;}xEnter(p);};
+var _suX=switchUser;switchUser=function(id){_suX(id);const us=X$('#userSel');if(us&&us.value!==id)us.value=id;const p=xActive();const nav=X$('.nav-item[data-nav="'+(navMap[p]||p)+'"]');if(nav&&nav.style.display==='none'){go('dashboard');return;}xEnter(p);};
 
 /* zijbalk: meldingen en instellingen altijd bereikbaar */
 X$('.sidebar .nav').insertAdjacentHTML('beforeend','<button class="nav-item" onclick="notifOpen()">'+X_ICO.bell+' Meldingen <span class="badge-count" data-notif-badge style="margin-left:auto"></span></button><button class="nav-item" data-nav="instellingen" onclick="go(\'instellingen\')">'+X_ICO.gear+' Instellingen</button>');

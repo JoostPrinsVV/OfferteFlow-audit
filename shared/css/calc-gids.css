@@ -93,3 +93,43 @@
 .cg-lijn{flex:1 1 0;min-width:4px;}
 .cg-tab{padding:6px 10px 6px 6px;gap:7px;}
 @media (max-width:640px){.cg-voet{margin-right:56px;}}
+
+/* ---------- Concept-offerte pagina voor pagina (shared/js/oc-gids.js) ---------- */
+.og-balk{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;}
+.og-b-t{flex:1;min-width:160px;font-size:13px;color:var(--muted);}
+.og-b-t b{color:var(--navy);}
+.og-b-t .og-rood{color:var(--crimson-dark);}
+.og-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--navy);cursor:pointer;}
+#ocDeck.og-een{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 18px;align-items:start;}
+#ocDeck.og-een > *{grid-column:2;}
+#ocDeck.og-een > .oc-deel,#ocDeck.og-een > .oc-row:not(.og-nu),#ocDeck.og-een > .gs-card:not(.og-nu){display:none;}
+#ocDeck.og-een > .oc-row.og-nu{animation:uiWissel .24s ease both;margin-bottom:12px;}
+.og-rail{grid-column:1!important;grid-row:1 / span 60;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 28px;padding:8px 8px 14px;}
+.og-sel{display:none;}
+.og-d{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--teal);padding:12px 10px 4px;}
+.og-i{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;}
+.og-i:hover{background:#F1F8FA;}
+.og-i.nu{background:var(--navy);color:#fff;}
+.og-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.og-t small{opacity:.7;font-size:11.5px;}
+.og-st{width:16px;height:16px;border-radius:50%;border:1.5px solid #C5CEDA;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;}
+.og-i.klaar .og-st{background:var(--mint);border-color:var(--mint);}
+.og-i.klaar .og-st::after{content:'';width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);}
+.og-i.mist .og-st{border-color:var(--crimson);background:var(--crimson);}
+.og-i.mist .og-st::after{content:'!';color:#fff;font-size:10px;font-weight:700;line-height:1;}
+.og-i.uit{color:var(--muted);}
+.og-i.uit .og-t{text-decoration:line-through;}
+.og-i.uit .og-st{border-style:dashed;}
+.og-m{font-size:11px;font-weight:700;background:#FDE3EA;color:#A3123A;border-radius:999px;padding:0 7px;}
+.og-i.nu .og-m{background:#fff;}
+.og-voet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 12px;position:sticky;bottom:12px;z-index:5;}
+.og-v-m{flex:1;text-align:center;font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.og-voet .btn[disabled]{opacity:.4;cursor:default;}
+#ocDeck.og-een .oc-side{position:sticky;top:76px;max-height:calc(100vh - 170px);overflow:auto;}
+@media (max-width:1180px){#ocDeck.og-een{grid-template-columns:200px minmax(0,1fr);}}
+@media (max-width:960px){#ocDeck.og-een{display:block;}.og-rail{position:static;max-height:none;border-radius:12px;padding:8px;margin-bottom:12px;}.og-l{display:none;}.og-sel{display:block;width:100%;border:1px solid var(--line);border-radius:999px;padding:9px 12px;background:#fff;font:inherit;font-weight:600;color:var(--navy);}
+  #ocDeck.og-een .oc-side{position:static;max-height:none;}.og-voet{border-radius:16px;bottom:8px;}}
+@media (max-width:640px){.og-v-m{display:none;}.og-voet .btn{flex:1 1 auto;justify-content:center;}.og-voet{margin-right:56px;}}
+@media print{.og-balk,.og-rail,.og-voet{display:none!important;}#ocDeck.og-een{display:block!important;}}
+/* review en interactief naast elkaar, zodat de pagina's hoger op het scherm beginnen */
+@media (min-width:1100px){#rvBar,#optBalk{display:inline-flex;width:calc(50% - 7px);vertical-align:top;}#rvBar{margin-right:10px;}#rvBar .rv-t,#optBalk .rv-t{font-size:12px;}}

@@ -65,7 +65,7 @@ function rvBar(){const deck=document.getElementById('ocDeck');if(!deck)return;le
   const naam=rvNaam(),st=rvStatus(naam),r=REVIEWS[naam]||{},n=rvSignals().length;
   const wie=st==='goedgekeurd'?' door '+hx((r.directie&&r.directie.ok&&r.directie.door)||r.reviewer||''):st==='aangevraagd'?' · ingediend door '+hx(r.aanvrager||''):'';
   el.innerHTML='<span class="rv-l">Review</span><span class="pill '+RV_ST[st][1]+'">'+RV_ST[st][0]+'</span><span class="rv-t">'+wie+(n?' · '+n+' signalering'+(n>1?'en':''):'')+'</span>'+
-    '<button class="btn '+(st==='goedgekeurd'?'btn-ghost':'btn-navy')+'" onclick="rvOpen()">'+({geen:'Review aanvragen',afgewezen:'Bekijken en opnieuw indienen',verlopen:'Opnieuw laten reviewen',aangevraagd:rvMag()&&r.aanvrager!==USER.naam?'Beoordelen':'Bekijken',directie:rvMagDirectie()?'Beoordelen':'Bekijken',goedgekeurd:'Bekijken'})[st]+'</button>';}
+    '<button class="btn btn-ghost" onclick="rvVoorbeeld()" title="Zo ziet de klant de offerte. Er wordt niets gedeeld.">Bekijk als klant</button><button class="btn '+(st==='goedgekeurd'?'btn-ghost':'btn-navy')+'" onclick="rvOpen()">'+({geen:'Review aanvragen',afgewezen:'Bekijken en opnieuw indienen',verlopen:'Opnieuw laten reviewen',aangevraagd:rvMag()&&r.aanvrager!==USER.naam?'Beoordelen':'Bekijken',directie:rvMagDirectie()?'Beoordelen':'Bekijken',goedgekeurd:'Bekijken'})[st]+'</button>';}
 
 /* ---------- Paneel ---------- */
 function rvOpen(){const naam=rvNaam(),st=rvStatus(naam),r=rvGet(naam),s=rvSignals(),dn=rvDirectieNodig();
@@ -82,15 +82,24 @@ function rvOpen(){const naam=rvNaam(),st=rvStatus(naam),r=rvGet(naam),s=rvSignal
   }else if(st==='aangevraagd'){
     if(rvMag()&&r.aanvrager!==USER.naam)h+=toel('Toelichting'+(s.length?' <span class="req">*</span>':''),s.length?'Waarom ben je akkoord ondanks de signaleringen, of wat moet er anders?':'Optioneel bij akkoord, verplicht bij afwijzen')+
       '<div class="xd-actions"><button class="btn btn-mint" onclick="rvBesluit(true)">Goedkeuren</button><button class="btn btn-ghost" style="color:var(--crimson-dark)" onclick="rvBesluit(false)">Afwijzen</button></div>';
-    else h+='<div class="chint" style="margin:0 0 10px">'+(r.aanvrager===USER.naam?'Je hebt deze offerte zelf ingediend en kunt haar daarom niet zelf beoordelen.':'Alleen de vestigingsleider of het bestuur kan een offerte beoordelen.')+' In deze demo wissel je linksonder van gebruiker om de review te doen.</div>'+
-      '<div class="xd-actions">'+(r.aanvrager===USER.naam?'<button class="btn btn-ghost" onclick="rvIntrek()">Aanvraag intrekken</button>':'')+'<button class="btn btn-ghost" onclick="drawerClose()">Sluiten</button></div>';
+    else h+='<div class="chint" style="margin:0 0 10px">'+(r.aanvrager===USER.naam?'Je hebt deze offerte zelf ingediend en kunt haar daarom niet zelf beoordelen.':'Alleen de vestigingsleider of het bestuur kan een offerte beoordelen.')+' In productie krijgt de reviewer een melding; in deze demo neem je zelf even die rol aan.</div>'+
+      '<div class="xd-actions"><button class="btn btn-mint" onclick="rvDemoWissel()">Beoordeel als reviewer (demo)</button>'+(r.aanvrager===USER.naam?'<button class="btn btn-ghost" onclick="rvIntrek()">Aanvraag intrekken</button>':'')+'<button class="btn btn-ghost" onclick="drawerClose()">Sluiten</button></div>';
   }else if(st==='directie'){
     if(rvMagDirectie())h+=toel('Toelichting directie <span class="req">*</span>','Waarom is de prijs buiten de bandbreedte akkoord, of waarom niet?')+
       '<div class="xd-actions"><button class="btn btn-mint" onclick="rvDirectie(true)">Goedkeuren</button><button class="btn btn-ghost" style="color:var(--crimson-dark)" onclick="rvDirectie(false)">Afwijzen</button></div>';
-    else h+='<div class="chint" style="margin:0 0 10px">De reviewer is akkoord. De prijs ligt buiten de governance-bandbreedte, dus het bestuur of de directie moet ook goedkeuren. In deze demo wissel je linksonder naar het bestuurslid.</div><div class="xd-actions"><button class="btn btn-ghost" onclick="drawerClose()">Sluiten</button></div>';
+    else h+='<div class="chint" style="margin:0 0 10px">De reviewer is akkoord. De prijs ligt buiten de governance-bandbreedte, dus het bestuur of de directie moet ook goedkeuren. In deze demo neem je zelf even die rol aan.</div><div class="xd-actions"><button class="btn btn-mint" onclick="rvDemoWissel()">Beoordeel als directie (demo)</button><button class="btn btn-ghost" onclick="drawerClose()">Sluiten</button></div>';
   }else h+='<div class="rv-ok" style="margin-bottom:10px">De offerte is goedgekeurd en mag naar de klant.</div><div class="xd-actions"><button class="btn btn-mint" onclick="drawerClose();go(\'klantportaal\')">Delen met klant</button><button class="btn btn-ghost" onclick="drawerClose()">Sluiten</button></div>';
   if(r.hist&&r.hist.length)h+='<div class="xd-sub">Verloop</div><div class="rv-hist">'+r.hist.map(x=>'<div><b>'+hx(x.t)+'</b><span>'+hx(x.wie)+' · '+hx(x.rol||'')+' · '+rvDatum(x.op)+'</span>'+(x.toel?'<p>'+hx(x.toel)+'</p>':'')+'</div>').join('')+'</div>';
   drawerOpen('Review van de offerte',h);}
+/* demo: wissel naar een gebruiker die deze offerte mag beoordelen, en open het paneel opnieuw */
+function rvDemoWissel(){const naam=rvNaam(),r=rvGet(naam),st=rvStatus(naam);
+  const u=USERS.find(x=>st==='directie'?x.scope==='alles':(/Vestigingsleider|Bestuur/.test(x.rol)&&x.naam!==r.aanvrager));
+  if(!u){toast('Er is geen andere gebruiker die dit mag beoordelen');return;}
+  switchUser(u.id);const sel=document.getElementById('userSel');if(sel)sel.value=u.id;
+  if(xActive()!=='offerte-concept'){try{stOpenConcept(naam);}catch(e){}}
+  setTimeout(()=>{rvOpen();toast('Je bekijkt dit nu als '+u.naam+' ('+u.rol+')');},80);}
+/* voorbeeld van de klantomgeving: mag altijd, ook vóór de review; er wordt niets gedeeld */
+function rvVoorbeeld(){try{if(!OC_SLIDES.length)ocBuild();drawerClose();pvOpen(true);PV.stage='deck';pvRender();}catch(e){console.error(e);toast('Het voorbeeld kon niet worden geopend');}}
 function rvOpenVoor(naam){try{if(rvNaam()!==naam||xActive()!=='offerte-concept')stOpenConcept(naam);}catch(e){console.error(e);}setTimeout(rvOpen,60);}
 
 /* ---------- Overzicht van reviews en labels in de offertelijst ---------- */
