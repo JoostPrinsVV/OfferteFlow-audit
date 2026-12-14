@@ -109,8 +109,11 @@ const ACT_SEED=[
  {t:'Offerte verzonden',s:'OFF-2025-0047 — € 12.500',page:'offertes',d:new Date(Date.now()-4*3600e3),c:'teal',i:'doc'},
  {t:'Offerte geaccepteerd',s:'OFF-2025-0042 — Tech Solutions B.V.',page:'klanten',d:new Date(Date.now()-27*3600e3),c:'mint',i:'check'},
  {t:'Onboarding gestart',s:'De Groot Advies B.V.',page:'onboarding',d:new Date(Date.now()-30*3600e3),c:'navy',i:'flag'}];
-function actItems(){return AUDIT.map(a=>({t:a.wat,s:a.wie,d:a.d,c:'teal',i:'doc'})).concat(ACT_SEED).sort((a,b)=>b.d-a.d);}
-function actHTML(a){return '<div class="act'+(a.page?' xclick':'')+'"'+(a.page?' onclick="drawerClose();go(\''+a.page+'\')" role="button" tabindex="0"':'')+'><div class="chip '+a.c+'">'+X_ICO[a.i]+'</div><div><div class="a-t">'+hx(a.t)+'</div><div class="a-s">'+hx(a.s||'')+'</div></div><div class="a-time">'+xAgo(a.d)+'</div></div>';}
+/* logregels krijgen een bestemming op basis van hun onderwerp, zodat elke activiteit klikbaar is */
+function actPage(t){const m=[[/opdrachtbevestiging|herbevestig/i,'opdrachten'],[/onboarding/i,'onboarding'],[/klant aangemaakt/i,'klanten'],[/offerte/i,'offertes'],[/lead|prospect/i,'prospects'],[/presentatie/i,'presentatie'],[/calculatie|tarief|value based/i,'calculatie'],[/bevinding/i,'bevindingen'],[/instelling|ingelogd/i,'instellingen']].find(x=>x[0].test(t));return m?m[1]:'';}
+function actItems(){return AUDIT.map(a=>({t:a.wat,s:a.wie,d:a.d,c:'teal',i:'doc',page:actPage(a.wat)})).concat(ACT_SEED).sort((a,b)=>b.d-a.d);}
+function actGo(p){drawerClose();if(p)go(p);else actOpen();}
+function actHTML(a){return '<div class="act xclick" onclick="actGo(\''+(a.page||'')+'\')" onkeydown="if(event.key===\'Enter\')actGo(\''+(a.page||'')+'\')" role="button" tabindex="0"><div class="chip '+a.c+'">'+X_ICO[a.i]+'</div><div><div class="a-t">'+hx(a.t)+'</div><div class="a-s">'+hx(a.s||'')+'</div></div><div class="a-time">'+xAgo(a.d)+'</div></div>';}
 function actOpen(){const l=actItems();drawerOpen('Activiteitenlog','<div class="xd-tools"><span>'+l.length+' activiteiten</span><span>'+(USER.scope==='beheer'?'<button class="link" onclick="drawerClose();BEHEER_TAB=\'log\';go(\'beheer\')">Volledig logboek</button>':'')+'</span></div><div class="act-list xd-act">'+l.map(actHTML).join('')+'</div>');}
 
 /* ---------- Klikbare tegels ---------- */

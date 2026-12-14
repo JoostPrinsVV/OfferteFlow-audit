@@ -111,7 +111,11 @@ out(`${disc}/js/app.js`, appJs);
 html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
   '<script src="../shared/js/vv-serif-font.js"></script>\n' +
-  '<script src="js/app.js"></script>\n');
+  '<script src="js/app.js"></script>\n' +
+  (disc === 'accountancy' ? '<script src="../shared/js/tiles.js"></script>\n' : ''));   // klikbare tegels
+
+// Tikfout uit de artifact herstellen: knop "Bedrijfspresentatie delen" bij twee leads.
+html = html.replaceAll("go(\\'presentatie\\')", "go('presentatie')");
 
 if (/base64,[A-Za-z0-9+/]{200}/.test(html)) fail('er staat nog ingebedde base64 in index.html');
 out(`${disc}/index.html`, html);
