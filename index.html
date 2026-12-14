@@ -4,56 +4,65 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OfferteStraat — Visser &amp; Visser</title>
+<link rel="stylesheet" href="shared/css/vv-2026.css">
 <style>
 @font-face{font-family:'IBM Plex Sans';src:url('shared/fonts/ibm-plex-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:'IBM Plex Sans';src:url('shared/fonts/ibm-plex-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;}
 @font-face{font-family:'IBM Plex Sans';src:url('shared/fonts/ibm-plex-sans-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;}
-:root{--navy:#101D4F;--mint:#00B49C;--mint-dark:#008F8E;--petrol:#28899F;--crimson:#EF174D;--bg:#F1F6F9;--line:#E8E2E6;}
 *{box-sizing:border-box;}
-body{margin:0;font-family:'IBM Plex Sans',Arial,sans-serif;color:var(--navy);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;}
-header{background:var(--navy);color:#fff;}
-.bar{max-width:960px;margin:0 auto;padding:22px 28px;display:flex;align-items:center;gap:12px;}
-.bar img{width:34px;height:34px;object-fit:contain;}
+body{margin:0;font-family:'IBM Plex Sans',Arial,sans-serif;color:var(--navy);background:#fff;min-height:100vh;display:flex;flex-direction:column;}
+.top{position:relative;overflow:hidden;background:var(--vv-verloop);color:#fff;border-bottom-left-radius:96px;}
+.top::before{content:'';position:absolute;left:-70px;top:-90px;width:420px;height:420px;background:var(--vv-lijn-turquoise) center/contain no-repeat;pointer-events:none;}
+.top::after{content:'';position:absolute;right:-40px;top:-60px;width:420px;height:420px;background:var(--vv-lijn-rood) center/contain no-repeat;pointer-events:none;}
+.in{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 28px;}
+.bar{display:flex;align-items:center;gap:12px;padding:26px 0;}
+.bar img{width:36px;height:36px;object-fit:contain;}
 .bar .name{font-weight:700;font-size:18px;letter-spacing:.2px;}
-main{flex:1;max-width:960px;width:100%;margin:0 auto;padding:56px 28px;}
-h1{font-size:30px;line-height:1.25;margin:0 0 10px;font-weight:700;}
-.lead{font-size:16px;line-height:1.6;margin:0 0 36px;max-width:620px;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
-.tile{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px;color:inherit;text-decoration:none;border-top:6px solid var(--petrol);}
-.tile.audit{border-top-color:var(--mint);}
-.tile:hover,.tile:focus-visible{border-color:var(--navy);outline:none;}
-.tile:hover.audit,.tile:focus-visible.audit{border-top-color:var(--mint);}
-.tile:hover.acc,.tile:focus-visible.acc{border-top-color:var(--petrol);}
-.tile h2{font-size:21px;margin:0 0 8px;}
-.tile p{margin:0 0 18px;font-size:14px;line-height:1.6;flex:1;}
-.tile ul{margin:0 0 20px;padding-left:18px;font-size:13.5px;line-height:1.7;list-style:disc;}
-.tile li::marker{color:var(--mint);}
-.tile .go{font-weight:600;font-size:14px;}
-.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--bg);margin-bottom:12px;align-self:flex-start;}
-footer{font-size:12px;padding:20px 28px;text-align:center;}
+.intro{padding:56px 0 150px;}
+.lbl{display:inline-block;background:var(--crimson);color:#fff;font-size:13px;font-weight:600;padding:4px 16px;border-radius:999px;margin-bottom:18px;}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.08;margin:0 0 18px;color:#fff;max-width:720px;}
+.lead{font-size:17px;line-height:1.6;margin:0;max-width:600px;color:#fff;}
+main{flex:1;margin-top:-96px;position:relative;z-index:2;padding-bottom:56px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;}
+.tile{display:flex;flex-direction:column;background:#F1F8FA;border:1px solid #DCE7EA;border-radius:16px 16px 16px 48px;padding:28px 28px 26px 34px;color:var(--navy);text-decoration:none;transition:transform .15s,border-color .15s;}
+.tile:hover,.tile:focus-visible{border-color:var(--navy);transform:translateY(-3px);outline:none;}
+.tile h2{font-family:var(--vv-kop);font-weight:800;font-size:28px;line-height:1.15;margin:0 0 10px;}
+.tile p{margin:0 0 22px;font-size:14.5px;line-height:1.6;flex:1;}
+.tile .go{align-self:flex-start;background:var(--navy);color:#fff;font-weight:600;font-size:14px;padding:9px 20px;border-radius:999px;}
+.tile:hover .go{background:var(--crimson);}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;color:var(--mint-dark);border:1px solid var(--mint-dark);padding:2px 12px;border-radius:999px;margin-bottom:14px;}
+footer{font-size:12px;padding:20px 28px;text-align:center;color:var(--navy);}
+@media (max-width:640px){.top{border-bottom-left-radius:56px}.intro{padding:32px 0 130px}}
 </style>
 <script src="shared/js/lock.js"></script>
 </head>
 <body>
-<header><div class="bar"><img src="shared/assets/logo-vv.png" alt="Visser &amp; Visser"><span class="name">OfferteStraat</span></div></header>
-<main>
-  <h1>Met welke discipline ga je aan de slag?</h1>
-  <p class="lead">Kies je omgeving. Elke discipline heeft een eigen OfferteStraat, van lead tot onboarding, met eigen opgeslagen calculaties en testbevindingen.</p>
+<div class="top"><div class="in">
+  <div class="bar"><img src="shared/assets/logo-vv.png" alt="Visser &amp; Visser"><span class="name">OfferteStraat</span></div>
+  <div class="intro">
+    <span class="lbl">OfferteStraat</span>
+    <h1>Met welke discipline ga je aan de slag?</h1>
+    <p class="lead">Kies je omgeving. Elke discipline heeft een eigen OfferteStraat, van lead tot onboarding, met eigen opgeslagen calculaties en testbevindingen.</p>
+  </div>
+</div></div>
+<main><div class="in">
   <div class="grid">
     <a class="tile acc" href="accountancy/">
       <span class="tag">Bestaand</span>
       <h2>Accountancy</h2>
       <p>Stel offertes op voor samenstellen, administratie, fiscaal en salaris, en zet ze door naar opdrachtbevestiging en onboarding.</p>
-      <span class="go">Open Accountancy &rarr;</span>
+      <span class="go">Open Accountancy</span>
     </a>
     <a class="tile audit" href="audit/">
       <span class="tag">In ontwikkeling</span>
       <h2>Audit</h2>
       <p>Begroot controleopdrachten per fase en werkzaamheid, en maak de offerte voor wettelijke, vrijwillige en subsidiecontroles.</p>
-      <span class="go">Open Audit &rarr;</span>
+      <span class="go">Open Audit</span>
     </a>
   </div>
-</main>
+</div></main>
 <footer>Prototype · Visser &amp; Visser</footer>
+<script>var VVA={bg:''};/* de fontloader verwacht de huisstijl-assets; op deze pagina is alleen het kopfont nodig */</script>
+<script src="shared/js/vv-serif-font.js"></script>
 </body>
 </html>

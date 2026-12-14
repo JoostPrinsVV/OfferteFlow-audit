@@ -1,0 +1,71 @@
+/* Visser & Visser huisstijl 2026 — gedeelde laag bovenop de app-styling van elke discipline.
+   Bron: Presentatie template, rapportagetemplates #1/#2, Bedrijfspresentatie en Teams-achtergronden (2026).
+   Kenmerken: het verloop (donkerblauw met turquoise gloed rechtsboven en rode gloed linksonder),
+   dunne lijnvormen, de grote ronde hoek linksonder, Blacker Pro Display voor koppen, IBM Plex Sans voor de rest.
+   Wordt na <discipline>/css/app.css geladen. */
+:root{
+  --navy:#101D4E; --vv-plum:#290A32; --vv-deep:#03204F;
+  --crimson:#EF174D; --crimson-dark:#AE3255;
+  --mint:#00B49C; --mint-dark:#008F8E; --teal:#28899F; --teal-dark:#156F7E;
+  --paper:#F1F8FA;
+  --vv-verloop:
+    radial-gradient(ellipse 55% 65% at 26% 108%, #FF0044 0%, rgba(239,23,77,.6) 28%, rgba(239,23,77,0) 68%),
+    radial-gradient(ellipse 55% 70% at 88% -12%, #00898C 0%, rgba(0,137,140,.55) 35%, rgba(0,137,140,0) 72%),
+    linear-gradient(160deg, #03204F 0%, #0B1B4F 45%, #1E0B3E 75%, #290A32 100%);
+  --vv-verloop-staand:
+    radial-gradient(ellipse 150% 26% at 30% 104%, rgba(239,23,77,.62) 0%, rgba(239,23,77,0) 72%),
+    radial-gradient(ellipse 150% 28% at 85% -6%, rgba(0,137,140,.75) 0%, rgba(0,137,140,0) 72%),
+    linear-gradient(180deg, #03204F 0%, #0B1B4F 55%, #290A32 100%);
+  --vv-lijn-turquoise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='-150' y='40' width='440' height='240' rx='120' fill='none' stroke='%2300B49C' stroke-width='1.4' transform='rotate(45 70 160)'/%3E%3C/svg%3E");
+  --vv-lijn-rood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='110' y='-150' width='440' height='260' rx='130' fill='none' stroke='%23AE3255' stroke-width='1.4' transform='rotate(-35 330 -20)'/%3E%3C/svg%3E");
+  --vv-kop:'VV Serif','Blacker Pro Display',Georgia,serif;
+}
+body{background:var(--paper);}
+
+/* Koppen in het kopfont van de huisstijl */
+h1,.fb-box h2,.xd-head b{font-family:var(--vv-kop);font-weight:800;letter-spacing:-.005em;}
+h1{font-size:30px;line-height:1.15;}
+
+/* Zijbalk: het verloop, staand */
+.sidebar{background:var(--vv-verloop-staand);}
+.sidebar .nav-item.active{background:rgba(255,255,255,.14);}
+.sidebar .userbox,.sidebar .usersw{position:relative;}
+.disc-switch{border-radius:999px;}
+
+/* Dashboard-hero: verloop, lijnvorm en de ronde hoek linksonder */
+.hero{background:var(--vv-verloop);border-radius:16px 16px 16px 56px;padding:34px 36px 34px 44px;}
+.hero-shapes{display:none;}
+.hero::before{content:'';position:absolute;right:24%;top:-150px;width:380px;height:380px;background:var(--vv-lijn-turquoise) center/contain no-repeat;transform:scaleX(-1);pointer-events:none;}
+.hero h1{font-size:34px;}
+.hero .page-sub{color:rgba(255,255,255,.85);}
+
+/* Knoppen en labels: volledig rond, zoals de labels in de templates */
+.btn,.fpill,.cadd,.link.btn,#fbBtn,.pill,.badge-count{border-radius:999px;}
+.btn-navy{background:var(--navy);}
+.btn-navy:hover{background:var(--vv-deep);}
+.btn-primary:hover{background:var(--crimson-dark);}
+#fbBtn{box-shadow:none;}
+
+/* Kaarten: vlak, zonder schaduw; de hoek linksonder als kenmerk op de grote blokken */
+.card{box-shadow:none;border-color:#DCE7EA;}
+.card.formcard,.card.tablecard{border-radius:14px 14px 14px 40px;overflow:hidden;}
+.card.stat{border-radius:14px 14px 14px 28px;}
+thead th{background:#F1F8FA;}
+
+/* Panelen en meldingen */
+.toast{background:var(--vv-verloop);box-shadow:none;}
+.xd-head{background:var(--vv-verloop);color:#fff;border-bottom:0;}
+.xd-head b{color:#fff;font-size:20px;}
+.xd-head .iconbtn{color:#fff;border-color:rgba(255,255,255,.4);background:transparent;}
+#xDrawer{border-left:0;}
+.aud-opt.on,.aud-lv label.on{background:var(--navy);color:#fff;}
+.aud-opt.on b,.aud-opt.on span{color:#fff;}
+
+/* Offerte-output: afsluiting op de golven-achtergrond (template "Afsluiting - golven") */
+.sl-p.dark.cov:has(.bk){background:url(../assets/vv-golven.png) center/cover no-repeat,#0B1B4F;}
+
+/* Voorbeeld van de klantomgeving */
+.pv-prev{background:var(--mint);color:var(--navy);}
+.pv-login{border-radius:18px 18px 18px 56px;box-shadow:none;}
+
+@media print{.sidebar,.hero::before{display:none!important;}}

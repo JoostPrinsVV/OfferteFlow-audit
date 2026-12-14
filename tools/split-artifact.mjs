@@ -71,7 +71,7 @@ css += `
 .disc-switch svg{width:13px;height:13px;flex-shrink:0;}
 `;
 out(`${disc}/css/app.css`, css);
-html = html.replace(styleRe, '<link rel="stylesheet" href="css/app.css">\n<script src="../shared/js/lock.js"></script>\n</head>');   // incl. pincodeslot van de mockup
+html = html.replace(styleRe, '<link rel="stylesheet" href="css/app.css">\n<link rel="stylesheet" href="../shared/css/vv-2026.css">\n<script src="../shared/js/lock.js"></script>\n</head>');   // incl. huisstijl 2026 en pincodeslot
 
 // 4. Sidebar-logo (PNG) naar shared/assets/.
 const logoRe = /<img src="data:image\/png;base64,([A-Za-z0-9+/=]+)"/;

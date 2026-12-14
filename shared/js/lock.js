@@ -9,31 +9,31 @@
   var base=new URL('../',document.currentScript.src).href;
   var st=document.createElement('style');st.id='vvLockStyle';
   st.textContent='body>*:not(#vvLock){display:none!important}'+
-   '#vvLock{position:fixed;inset:0;z-index:99999;background:#F1F6F9;color:#101D4F;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Sans",Arial,sans-serif;overflow:hidden}'+
-   '#vvLock .pl{position:absolute;height:120px;border-radius:120px}'+
-   '#vvLock .p1{width:520px;background:#EF174D;transform:rotate(-38deg);right:-60px;bottom:40px}'+
-   '#vvLock .p2{width:460px;background:#00B49C;transform:rotate(14deg);right:60px;bottom:150px;mix-blend-mode:multiply}'+
-   '#vvLock .p3{width:500px;background:#28899F;transform:rotate(-38deg);right:-180px;bottom:240px;mix-blend-mode:multiply}'+
-   '#vvLock .bx{position:relative;width:min(420px,88vw);text-align:left}'+
-   '#vvLock .hd{display:flex;align-items:center;gap:12px;margin-bottom:44px}'+
+   '#vvLock{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse 55% 65% at 26% 108%,#FF0044 0%,rgba(239,23,77,.6) 28%,rgba(239,23,77,0) 68%),radial-gradient(ellipse 55% 70% at 88% -12%,#00898C 0%,rgba(0,137,140,.55) 35%,rgba(0,137,140,0) 72%),linear-gradient(160deg,#03204F 0%,#0B1B4F 45%,#1E0B3E 75%,#290A32 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Sans",Arial,sans-serif;overflow:hidden}'+
+   '#vvLock .ln{position:absolute;border:1.4px solid #00B49C;border-radius:999px;pointer-events:none}'+
+   '#vvLock .l1{width:520px;height:300px;left:-230px;top:-40px;transform:rotate(45deg)}'+
+   '#vvLock .l2{width:560px;height:330px;right:-250px;top:-150px;transform:rotate(-35deg);border-color:#AE3255}'+
+   '#vvLock .bx{position:relative;width:min(460px,88vw);text-align:left}'+
+   '#vvLock .hd{display:flex;align-items:center;gap:12px;margin-bottom:40px}'+
    '#vvLock .hd img{width:38px;height:38px;object-fit:contain}'+
    '#vvLock .hd b{font-size:18px;letter-spacing:.2px}'+
-   '#vvLock h1{font-size:30px;line-height:1.25;margin:0 0 10px;font-weight:700}'+
-   '#vvLock p{font-size:15px;line-height:1.6;margin:0 0 26px;color:#101D4F}'+
+   '#vvLock .lb{display:inline-block;background:#EF174D;color:#fff;font-size:13px;font-weight:600;padding:4px 16px;border-radius:999px;margin-bottom:16px}'+
+   '#vvLock h1{font-family:"VV Serif","Blacker Pro Display",Georgia,serif;font-weight:800;font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:0 0 14px;color:#fff}'+
+   '#vvLock p{font-size:16px;line-height:1.6;margin:0 0 28px;color:#fff}'+
    '#vvLock .pin{display:flex;gap:12px}'+
-   '#vvLock .pin input{width:58px;height:66px;border-radius:12px;border:2px solid #101D4F;background:#fff;color:#101D4F;font:700 26px "IBM Plex Sans",Arial,sans-serif;text-align:center;outline:none}'+
-   '#vvLock .pin input:focus{border-color:#008F8E;outline:3px solid rgba(0,180,156,.3)}'+
+   '#vvLock .pin input{width:60px;height:68px;border-radius:14px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.08);color:#fff;font:700 26px "IBM Plex Sans",Arial,sans-serif;text-align:center;outline:none}'+
+   '#vvLock .pin input:focus{border-color:#00B49C;background:rgba(255,255,255,.16);outline:3px solid rgba(0,180,156,.35)}'+
    '#vvLock .pin.fout input{border-color:#EF174D;animation:vvShake .3s}'+
-   '#vvLock .msg{min-height:22px;margin-top:14px;font-size:13.5px;font-weight:700;color:#101D4F}'+
+   '#vvLock .msg{min-height:22px;margin-top:14px;font-size:14px;font-weight:600;color:#fff}'+
    '@keyframes vvShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'+
-   '@media (max-width:700px){#vvLock .pl{height:80px}#vvLock .p1{width:340px;bottom:10px}#vvLock .p2{width:300px;bottom:80px;right:30px}#vvLock .p3{width:320px;bottom:140px;right:-140px}}';
+   '@media (max-width:700px){#vvLock .l1{width:340px;height:200px;left:-170px}#vvLock .l2{width:360px;height:210px;right:-190px;top:-110px}}';
   document.head.appendChild(st);
   function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');});}
   function build(){
     var el=document.createElement('div');el.id='vvLock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','vvLockT');
-    el.innerHTML='<div class="pl p1"></div><div class="pl p2"></div><div class="pl p3"></div>'+
+    el.innerHTML='<div class="ln l1"></div><div class="ln l2"></div>'+
       '<div class="bx"><div class="hd"><img src="'+base+'assets/logo-vv.png" alt="Visser &amp; Visser"><b>OfferteStraat</b></div>'+
-      '<h1 id="vvLockT">Klaar om verder te bouwen aan je offerte?</h1><p>Voer je pincode in om de OfferteStraat te openen.</p>'+
+      '<span class="lb">OfferteStraat</span><h1 id="vvLockT">Klaar om verder te bouwen aan je offerte?</h1><p>Voer je pincode in om de OfferteStraat te openen.</p>'+
       '<div class="pin" id="vvPin">'+[1,2,3,4].map(function(i){return '<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Cijfer '+i+' van 4">';}).join('')+'</div>'+
       '<div class="msg" id="vvMsg" aria-live="polite"></div></div>';
     document.body.appendChild(el);

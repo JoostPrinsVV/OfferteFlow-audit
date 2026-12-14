@@ -35,6 +35,8 @@ laden gedeelde bestanden uit `shared/`.
 | `audit/js/audit-config.js` | Audit-instellingen: soorten opdracht, stelsels, standaardtarieven en het value based pricing-model (parameters, categorieën, score guidance) |
 | `audit/js/app-extra.js` | Uitbreidingen bovenop `app.js`: meldingen, instellingen, activiteitenlog, klikbare tegels, offertedetail, paginering, opdrachtbevestigingen en onboarding |
 | `audit/js/audit-offerte.js` | De auditofferte: eigen pagina's en standaardteksten in het Nederlands en Engels |
+| `shared/css/vv-2026.css` | Huisstijl 2026 voor alle omgevingen: het verloop, lijnvormen, de ronde hoek linksonder, kopfont en ronde knoppen |
+| `shared/assets/vv-golven.png` | Golven-achtergrond uit het presentatietemplate 2026 (afsluitpagina van de offerte) |
 | `shared/js/lock.js` | Pincodeslot op alle pagina's. Een drempel, geen beveiliging: zet geen klantdata in de mockup |
 | `shared/js/vva-assets.js` | Huisstijl-assets uit het VV013-template (afbeeldingen/SVG als data-URI's, object `VVA`) |
 | `shared/js/vv-serif-font.js` | Laadt het VV Serif-font en huisstijlvormen |
