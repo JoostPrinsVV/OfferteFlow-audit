@@ -107,6 +107,7 @@ if (/base64,[A-Za-z0-9+/]{200}/.test(appJs)) fail('er staat nog ingebedde base64
 const nKeys = (appJs.match(/'offertestraat\./g) || []).length;
 if (!nKeys) fail('geen localStorage-sleutels gevonden');
 appJs = appJs.replaceAll("'offertestraat.", `'offertestraat.${disc}.`);
+appJs = appJs.replaceAll('OfferteStraat', 'Opmaat');   // de app heet Opmaat
 out(`${disc}/js/app.js`, appJs);
 html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
@@ -116,6 +117,11 @@ html = html.replace(scriptRe,
 
 // Tikfout uit de artifact herstellen: knop "Bedrijfspresentatie delen" bij twee leads.
 html = html.replaceAll("go(\\'presentatie\\')", "go('presentatie')");
+
+// Naam en logo van de app: Opmaat.
+html = html.replaceAll('OfferteStraat', 'Opmaat')
+  .replace('<img src="../shared/assets/logo-vv.png" alt="Visser & Visser">', '<img src="../shared/assets/opmaat-wit.svg" alt="Opmaat">')
+  .replace('</title>', '</title>\n<link rel="icon" type="image/svg+xml" href="../shared/assets/opmaat.svg">');
 
 if (/base64,[A-Za-z0-9+/]{200}/.test(html)) fail('er staat nog ingebedde base64 in index.html');
 out(`${disc}/index.html`, html);

@@ -1,4 +1,4 @@
-/* Klikbare tegels voor een OfferteStraat-omgeving zonder eigen uitbreidingen (nu: Accountancy).
+/* Klikbare tegels voor een Opmaat-omgeving zonder eigen uitbreidingen (nu: Accountancy).
    Wordt na app.js geladen. De Audit-omgeving regelt dit zelf in audit/js/app-extra.js. */
 (function(){
   var st=document.createElement('style');

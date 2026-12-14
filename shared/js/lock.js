@@ -1,4 +1,4 @@
-/* Pincodeslot voor de OfferteStraat-mockup.
+/* Pincodeslot voor de Opmaat-mockup.
    LET OP: dit is een drempel, geen beveiliging. De controle draait in de browser;
    wie de broncode of de bestanden rechtstreeks opvraagt, komt er omheen.
    Zet daarom geen klantdata of vertrouwelijke gegevens in deze mockup.
@@ -32,8 +32,8 @@
   function build(){
     var el=document.createElement('div');el.id='vvLock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','vvLockT');
     el.innerHTML='<div class="ln l1"></div><div class="ln l2"></div>'+
-      '<div class="bx"><div class="hd"><img src="'+base+'assets/logo-vv.png" alt="Visser &amp; Visser"><b>OfferteStraat</b></div>'+
-      '<span class="lb">OfferteStraat</span><h1 id="vvLockT">Klaar om verder te bouwen aan je offerte?</h1><p>Voer je pincode in om de OfferteStraat te openen.</p>'+
+      '<div class="bx"><div class="hd"><img src="'+base+'assets/opmaat-wit.svg" alt="Opmaat"><b>Opmaat</b></div>'+
+      '<span class="lb">Visser &amp; Visser</span><h1 id="vvLockT">Klaar om verder te bouwen aan je offerte?</h1><p>Voer je pincode in om Opmaat te openen.</p>'+
       '<div class="pin" id="vvPin">'+[1,2,3,4].map(function(i){return '<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Cijfer '+i+' van 4">';}).join('')+'</div>'+
       '<div class="msg" id="vvMsg" aria-live="polite"></div></div>';
     document.body.appendChild(el);
@@ -42,7 +42,7 @@
       sha(code).then(function(h){
         if(h===HASH){try{sessionStorage.setItem(KEY,'1');}catch(e){}el.remove();st.remove();}
         else{pin.classList.add('fout');msg.textContent='Deze pincode klopt niet. Probeer het opnieuw.';ins.forEach(function(i){i.value='';});ins[0].focus();setTimeout(function(){pin.classList.remove('fout');},350);}
-      }).catch(function(){msg.textContent='Open de OfferteStraat via https of localhost om de pincode te controleren.';});}
+      }).catch(function(){msg.textContent='Open Opmaat via https of localhost om de pincode te controleren.';});}
     ins.forEach(function(inp,i){
       inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'').slice(-1);if(inp.value){msg.textContent='';if(ins[i+1])ins[i+1].focus();else check();}});
       inp.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!inp.value&&ins[i-1]){ins[i-1].value='';ins[i-1].focus();}});

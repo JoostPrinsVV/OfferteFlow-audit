@@ -1,4 +1,4 @@
-/* ===== OfferteStraat Audit — de auditofferte (NL en EN) =====
+/* ===== Opmaat Audit — de auditofferte (NL en EN) =====
    Eigen pagina's voor de offerte van Audit & Assurance: opdracht en scope, controleaanpak,
    aandachtspunten, data en AI, planning, team, prijsvoorstel, aannames en voorwaarden.
    Standaardteksten staan hieronder in twee talen; per offerte zijn ze aan te passen.

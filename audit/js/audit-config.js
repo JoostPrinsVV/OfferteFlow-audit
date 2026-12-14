@@ -1,4 +1,4 @@
-/* Audit & Assurance: instellingen voor de OfferteStraat Audit.
+/* Audit & Assurance: instellingen voor Opmaat Audit.
    Wordt vóór app.js geladen, zodat de standaardcalculatie bij het opstarten deze waarden al kan gebruiken. */
 const AUD_ROLLEN={acc:'Accountant',man:'Manager',sr:'Senior assistent',as:'Assistent',jr:'Junior assistent'};
 const AUD_KORT={acc:'Acc',man:'Man',sr:'Sr',as:'Ass',jr:'Jr'};

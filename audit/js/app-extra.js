@@ -1,4 +1,4 @@
-/* ===== OfferteStraat Audit — uitbreidingen bovenop app.js =====
+/* ===== Opmaat Audit — uitbreidingen bovenop app.js =====
    Meldingen, instellingen, activiteitenlog, klikbare tegels, offertedetail,
    paginering, opdrachtbevestigingen en onboarding. Wordt na app.js geladen. */
 
@@ -37,7 +37,7 @@ function instApply(){document.body.classList.toggle('compact',!!INST.compact);do
 function instSet(k,v,sub){if(sub)INST[k][sub]=v;else INST[k]=v;xLS.set('instellingen',INST);instApply();notifBadge();toast('Instelling opgeslagen');}
 const INST_START={dashboard:'Dashboard',prospects:'Leads',presentatie:'Bedrijfspresentatie',calculatie:'Calculatie',offertes:'Offertes',opdrachten:'Opdrachtbevestigingen',onboarding:'Onboarding'};
 const NOTIF_TYPES={offerte:['Offertes en opdrachtbevestigingen','Offertes zonder reactie, akkoord of vragen van de klant'],lead:['Leads','Nieuwe leads voor je vestiging'],review:['Review en signaleringen','Afwijkende tarieven, prijs buiten de bandbreedte, ontbrekende onderbouwing'],onboarding:['Onboarding','Urgente en openstaande onboardingtaken'],systeem:['Systeem en testbevindingen','Nieuwe testbevindingen en systeemmeldingen']};
-X$('.content').insertAdjacentHTML('beforeend','<section class="page" id="page-instellingen"><div class="page-head"><div><h1>Instellingen</h1><div class="page-sub">Stel in hoe de OfferteStraat voor jou werkt. Je keuzes worden in deze browser bewaard.</div></div></div><div id="instBody"></div></section>');
+X$('.content').insertAdjacentHTML('beforeend','<section class="page" id="page-instellingen"><div class="page-head"><div><h1>Instellingen</h1><div class="page-sub">Stel in hoe Opmaat voor jou werkt. Je keuzes worden in deze browser bewaard.</div></div></div><div id="instBody"></div></section>');
 navMap.instellingen='instellingen';
 function xSwitch(on,js,label,sub){return '<label class="xsw"><input type="checkbox"'+(on?' checked':'')+' onchange="'+js+'"><span class="xsw-t"></span><span class="xsw-l"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></label>';}
 function xSel(val,opts,js){return '<select onchange="'+js+'">'+Object.entries(opts).map(([k,v])=>'<option value="'+k+'"'+(String(k)===String(val)?' selected':'')+'>'+hx(v)+'</option>').join('')+'</select>';}

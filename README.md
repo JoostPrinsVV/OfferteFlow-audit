@@ -1,15 +1,19 @@
-# OfferteFlow audit — OfferteStraat
+# OfferteFlow audit — Opmaat
 
-Prototype van **OfferteStraat** (Visser & Visser): van lead via bedrijfspresentatie,
-calculatie en offerte naar opdrachtbevestiging en onboarding. Statische webapp
-(HTML/CSS/JavaScript, geen build-stap). Overgenomen uit het Claude-artifact
-"OfferteStraat — Visser & Visser".
+Prototype van **Opmaat** (Visser & Visser), voorheen OfferteStraat: van lead via
+bedrijfspresentatie, calculatie en offerte naar opdrachtbevestiging en onboarding.
+Statische webapp (HTML/CSS/JavaScript, geen build-stap). Overgenomen uit het
+Claude-artifact "OfferteStraat — Visser & Visser".
+
+Het logo staat in `shared/assets/opmaat.svg` (voor lichte achtergronden) en
+`shared/assets/opmaat-wit.svg` (voor het donkere verloop). De opslagsleutels in de
+browser heten nog `offertestraat.*`, zodat bewaarde calculaties blijven werken.
 
 Er is een omgeving per discipline:
 
 | Omgeving | Status |
 | --- | --- |
-| `accountancy/` | De OfferteStraat zoals overgenomen uit het artifact |
+| `accountancy/` | De app zoals overgenomen uit het artifact |
 | `audit/` | Startte als kopie; wordt doorontwikkeld voor Audit |
 
 De startpagina (`index.html`) laat je kiezen. In elke omgeving brengt
