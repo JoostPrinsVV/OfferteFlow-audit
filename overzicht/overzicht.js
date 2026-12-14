@@ -31,7 +31,7 @@ async function laad(d){
   const reviews=(st&&st.reviews)||{},klant=new Set((st&&st.klant)||KLANT_SEED),onb=(st&&st.onb)||ONB_SEED(),obMap=new Map((st&&st.ob)||[]);
   const leads=rijen(rows.prospectRows||'').map(r=>({naam:tx(r,'.cellmain'),contact:tx(r.children[1]),status:r.dataset.status||'',vest:r.dataset.vestiging||''})).filter(l=>l.naam);
   const offertes=rijen(rows.offRows||'').map(r=>{const naam=tx(r,'.cellmain'),dt=datum(tx(r.children[5])),rv=reviews[naam];
-    return {naam,nr:tx(r.children[1]),bedrag:bedrag(tx(r.children[2])),status:r.dataset.status||'',vest:r.dataset.vestiging||'',datumTxt:tx(r.children[5]),dt,dagen:dagen(dt),review:rv&&rv.status!=='geen'?rv.status:'',aanvrager:rv?rv.aanvrager:''};}).filter(o=>o.naam);
+    return {naam,nr:tx(r.children[1]),bedrag:bedrag(tx(r.children[2])),status:r.dataset.status||'',vest:r.dataset.vestiging||'',datumTxt:tx(r.children[5]),dt,dagen:dagen(dt),review:rv&&rv.status!=='geen'?rv.status:'',zelf:!!(rv&&rv.zelf&&rv.status==='goedgekeurd'),reviewer:rv?(rv.reviewer||''):'',aanvrager:rv?rv.aanvrager:''};}).filter(o=>o.naam);
   const obs=rijen(rows.obRows||'').map(r=>{const dt=datum(tx(r.children[4]));return {nr:tx(r.children[0]),naam:tx(r,'.prospectcell .cellmain'),offerte:tx(r.children[2]),status:r.dataset.status||'',datumTxt:tx(r.children[4]),dagen:dagen(dt),bedrag:bedrag(tx(r.children[5]))};}).filter(o=>o.nr);
   const taken=Object.entries(onb).flatMap(([naam,o])=>o.tasks.map(t=>Object.assign({naam},t)));
   return {d,bron,herinner:+inst.herinnerDagen||14,leads,offertes,obs,onb,taken,klant,obMap,reviews,
@@ -88,7 +88,7 @@ function tekenOffertes(){
     h+='<tbody><tr class="groep"><td colspan="9">'+tag(x.d)+' <b>'+l.length+' offerte'+(l.length===1?'':'s')+'</b> · '+eur0(l.reduce((s,o)=>s+o.bedrag,0))+' · openstaand '+eur0(l.filter(o=>['Concept','Verzonden'].includes(o.status)).reduce((s,o)=>s+o.bedrag,0))+'</td></tr>'+
       l.map(o=>{const laat=o.status==='Verzonden'&&o.dagen!=null&&o.dagen>x.herinner,geenKlant=o.status==='Geaccepteerd'&&!x.klant.has(o.naam);
         const opv=laat?'<span class="pill p-crimson">Herinneren · '+oud(o.dagen)+'</span>':geenKlant?'<span class="pill p-crimson">Klant aanmaken</span>':o.status==='Verzonden'?'<span class="mut">wacht op klant</span>':o.status==='Concept'&&!o.review?'<span class="mut">nog niet ingediend</span>':'<span class="mut">—</span>';
-        return '<tr><td><b>'+esc(o.naam)+'</b></td><td class="nw">'+esc(o.nr)+'</td><td class="r nw">'+eur0(o.bedrag)+'</td><td>'+pill(o.status)+'</td><td>'+(o.review?'<span class="pill '+(o.review==='goedgekeurd'?'p-mint':o.review==='afgewezen'?'p-crimson':'p-teal')+'">'+RV[o.review]+'</span>':'<span class="mut">—</span>')+'</td><td>'+esc(o.vest)+'</td><td class="nw">'+esc(o.datumTxt)+'</td><td>'+opv+'</td><td class="r"><a class="lnk" href="../'+x.d.k+'/#offertes">Openen</a></td></tr>';}).join('')+'</tbody>';});
+        return '<tr><td><b>'+esc(o.naam)+'</b></td><td class="nw">'+esc(o.nr)+'</td><td class="r nw">'+eur0(o.bedrag)+'</td><td>'+pill(o.status)+'</td><td>'+(o.review?'<span class="pill '+(o.review==='goedgekeurd'?'p-mint':o.review==='afgewezen'?'p-crimson':'p-teal')+'">'+RV[o.review]+'</span>'+(o.zelf?'<br><span class="mut" title="Gereviewd door de indiener zelf: '+esc(o.reviewer)+'">zelf gereviewd</span>':o.reviewer&&o.review==='goedgekeurd'?'<br><span class="mut">door '+esc(o.reviewer)+'</span>':''):'<span class="mut">—</span>')+'</td><td>'+esc(o.vest)+'</td><td class="nw">'+esc(o.datumTxt)+'</td><td>'+opv+'</td><td class="r"><a class="lnk" href="../'+x.d.k+'/#offertes">Openen</a></td></tr>';}).join('')+'</tbody>';});
   h+='</table></div>'+(totaal?'':'<div class="leeg"><b>Geen offertes gevonden</b><span>Pas het filter of de zoekterm aan.</span></div>')+'</section>';
   return h;
 }
@@ -135,8 +135,21 @@ function fbVerstuur(){const naam=$('#fbN').value.trim(),wat=$('#fbW').value.trim
   l.push({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nr,tester:naam,type:$('#fbT').value,prio:$('#fbP').value,scherm:$('#fbS').value,wat,verwacht:$('#fbV').value.trim(),rol:'Beheerdersdashboard',lead:'',status:'Nieuw',notitie:'',d:new Date().toISOString()});
   ls.set('algemeen.bevindingen',l);dlgDicht();teken();meld('Bevinding AL-'+nr+' is verstuurd. Dank je!');}
 
+/* ---------- Logboek (over alle disciplines) ---------- */
+function logZicht(){const q=(F.lq||'').toLowerCase();return zicht().flatMap(x=>x.log).filter(a=>(!F.lrv||/review|goedgekeurd|afgewezen/i.test(a.wat))&&(!q||(a.wat+' '+a.wie).toLowerCase().includes(q))).sort((a,b)=>b.d-a.d);}
+function tekenLog(){const l=logZicht(),alle=zicht().flatMap(x=>x.log),zelf=alle.filter(a=>/zelf gereviewd/i.test(a.wat)).length;
+  let h='<div class="kpis">'+kpi(alle.length,'Vastgelegde acties','laatste 150 per discipline')+kpi(alle.filter(a=>/review|goedgekeurd|afgewezen/i.test(a.wat)).length,'Reviews en besluiten')+kpi(zelf,'Zelf gereviewd','zonder tweede beoordelaar',zelf>0)+kpi(new Set(alle.map(a=>a.wie)).size,'Gebruikers')+'</div>';
+  h+='<section class="card"><div class="filters"><label class="chk"><input type="checkbox"'+(F.lrv?' checked':'')+' onchange="F.lrv=this.checked;teken()"> Alleen reviews en besluiten</label><span class="sp"></span><button class="btn btn-ghost" onclick="logExport()">Exporteren (CSV)</button>'+
+    '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="zoek" placeholder="Zoek op klant, gebruiker of actie..." value="'+esc(F.lq||'')+'" oninput="F.lq=this.value;teken(true)"></div></div>';
+  h+=l.length?'<div class="tw"><table><thead><tr><th>Moment</th><th>Discipline</th><th>Gebruiker</th><th>Actie</th></tr></thead><tbody>'+l.map(a=>'<tr'+(/zelf gereviewd/i.test(a.wat)?' class="zelf"':'')+'><td class="nw">'+a.d.toLocaleString('nl-NL',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</td><td>'+tag(a.disc)+'</td><td class="nw">'+esc(a.wie)+'</td><td>'+esc(a.wat)+'</td></tr>').join('')+'</tbody></table></div>'
+    :'<div class="leeg"><b>'+(alle.length?'Niets gevonden':'Nog geen acties vastgelegd')+'</b><span>'+(alle.length?'Pas de zoekterm of het filter aan.':'Elke actie in een discipline komt hier te staan: wie, wanneer en wat.')+'</span></div>';
+  return h+'</section><p class="bron">Het logboek wordt in deze browser bewaard. Wie een offerte zelf reviewt, staat hier met naam, rol, tijdstip en toelichting.</p>';}
+function logExport(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',l=logZicht();if(!l.length){meld('Er is niets om te exporteren');return;}
+  const csv='\ufeff'+['Moment;Discipline;Gebruiker;Actie'].concat(l.map(a=>[a.d.toLocaleString('nl-NL'),a.disc.t,a.wie,a.wat].map(q).join(';'))).join('\r\n');
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));el.download='Opmaat_logboek_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);document.body.removeChild(el);},500);meld(l.length+' regels geëxporteerd');}
+
 /* ---------- Navigatie ---------- */
-const TABS={overzicht:['Overzicht',tekenOverzicht],offertes:['Offertes',tekenOffertes],workflows:['Workflows en opvolging',tekenWorkflows],bevindingen:['Testbevindingen',tekenFb]};
+const TABS={overzicht:['Overzicht',tekenOverzicht],offertes:['Offertes',tekenOffertes],workflows:['Workflows en opvolging',tekenWorkflows],logboek:['Logboek',tekenLog],bevindingen:['Testbevindingen',tekenFb]};
 function teken(houdFocus){
   const W=DATA.flatMap(workflows),tel={offertes:DATA.reduce((s,x)=>s+x.offertes.length,0),workflows:W.length,bevindingen:fbAlle().filter(i=>(i.status||'Nieuw')==='Nieuw').length};
   $('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>'<button role="tab" aria-selected="'+(F.tab===k)+'" class="tab'+(F.tab===k?' on':'')+'" onclick="naar(\''+k+'\')">'+v[0]+(tel[k]?' <span class="cnt">'+tel[k]+'</span>':'')+'</button>').join('');
