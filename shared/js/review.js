@@ -72,7 +72,7 @@ function rvOpen(){const naam=rvNaam(),st=rvStatus(naam),r=rvGet(naam),s=rvSignal
   let h=xRow('Klant',hx(naam))+xRow('Offerte',hx(rvNr(naam)))+xRow('Bedrag',rvBedrag())+xRow('Status','<span class="pill '+RV_ST[st][1]+'">'+RV_ST[st][0]+'</span>');
   if(r.aanvrager)h+=xRow('Ingediend door',hx(r.aanvrager)+' · '+rvDatum(r.aangevraagdOp));
   if(r.reviewer)h+=xRow('Beoordeeld door',hx(r.reviewer)+' · '+rvDatum(r.reviewOp));
-  if(X_AUD)h+='<div class="xd-sub">Signaleringen uit de calculatie</div>'+(s.length?'<ul class="rv-sig">'+s.map(x=>'<li><b>'+RV_LVL[x.lvl]+'</b> '+hx(x.t)+'</li>').join('')+'</ul>':'<div class="rv-ok">Geen signaleringen: tarieven, onderbouwing en scope zijn in orde.</div>')+
+  if(X_AUD||s.length)h+='<div class="xd-sub">Signaleringen</div>'+(s.length?'<ul class="rv-sig">'+s.map(x=>'<li><b>'+RV_LVL[x.lvl]+'</b> '+hx(x.t)+'</li>').join('')+'</ul>':'<div class="rv-ok">Geen signaleringen: tarieven, onderbouwing en scope zijn in orde.</div>')+
     (dn?'<div class="cwarn">De prijs ligt buiten de governance-bandbreedte. Na de review is ook goedkeuring van de directie nodig.</div>':'');
   const toel=(lab,ph)=>'<div class="field" style="margin-top:14px"><label>'+lab+'</label><textarea id="rvToel" placeholder="'+ph+'"></textarea></div>';
   h+='<div class="xd-sub">Besluit</div>';

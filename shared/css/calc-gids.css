@@ -1,0 +1,95 @@
+/* Opmaat — de calculatie als geleide invoer (shared/js/calc-gids.js) en de melding bij een losse offerte.
+   Wordt na ui.css geladen. */
+
+/* ---------- Stappenbalk ---------- */
+.cg-nav{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;margin-bottom:16px;overflow-x:auto;position:sticky;top:10px;z-index:6;}
+.cg-tab{display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;}
+.cg-tab:hover{background:#F1F8FA;color:var(--navy);}
+.cg-b{width:26px;height:26px;border-radius:50%;border:1.5px solid #C5CEDA;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;position:relative;}
+.cg-tab.ok .cg-b{background:var(--mint);border-color:var(--mint);color:#fff;}
+.cg-tab.ok:not(.nu) .cg-b::after{content:'';width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);}
+.cg-tab.let .cg-b{border-color:var(--teal);color:var(--teal-dark);}
+.cg-tab.fout .cg-b{border-color:var(--crimson);color:var(--crimson-dark);}
+.cg-tab.fout .cg-b::before{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--crimson);border:2px solid #fff;}
+.cg-tab.nu{background:var(--navy);color:#fff;}
+.cg-tab.nu .cg-b{background:#fff;border-color:#fff;color:var(--navy);}
+.cg-lijn{flex:1 1 10px;min-width:10px;height:1.5px;background:#DCE7EA;}
+
+/* ---------- Een stap ---------- */
+.cg-stap{display:none;}
+.cg-stap.nu{display:block;animation:uiWissel .26s ease both;}
+.cg-kop{display:flex;gap:16px;align-items:flex-start;margin:4px 0 14px;}
+.cg-nr{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--vv-kop,inherit);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cg-kop h2{font-family:var(--vv-kop,inherit);font-weight:800;font-size:24px;line-height:1.2;color:var(--navy);margin:2px 0 4px;}
+.cg-kop p{margin:0;font-size:14px;line-height:1.55;color:var(--ink);max-width:680px;}
+.cg-blok{margin-bottom:16px;}
+.cg-in > .svc{border-radius:14px 14px 14px 28px;}
+
+/* ---------- Punten: wat ontbreekt of vraagt aandacht ---------- */
+.cg-punten{margin-bottom:14px;}
+.cg-punten-h{font-size:11px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--teal);margin-bottom:6px;}
+.cg-punt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.45;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px;cursor:pointer;}
+.cg-punt:hover{border-color:var(--navy);}
+.cg-punt.fout{border-color:rgba(239,23,77,.45);background:#FFF8FA;}
+.cg-punt b{color:var(--navy);margin-right:4px;}
+.cg-ic{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#DFF0F3;color:var(--teal-dark);}
+.cg-punt.fout .cg-ic{background:var(--crimson);color:#fff;}
+.cg-goed{font-size:13px;font-weight:600;color:var(--mint-dark);background:#F0FAF8;border:1px solid #BFE9E2;border-radius:10px;padding:8px 12px;}
+@keyframes cgSchud{20%{transform:translateX(-5px);}60%{transform:translateX(5px);}}
+.cg-schud{animation:cgSchud .3s;}
+.cg-wijs{outline:3px solid rgba(239,23,77,.45)!important;outline-offset:2px;}
+.cg-alles{padding:18px 20px;}
+.cg-alles-h{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:10px;}
+.cg-alles-h b{font-family:var(--vv-kop,inherit);font-weight:800;font-size:19px;color:var(--navy);}
+.cg-alles-h span{font-size:12.5px;color:var(--muted);}
+
+/* ---------- Voet met de knoppen ---------- */
+.cg-voet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 12px;margin-top:6px;position:sticky;bottom:12px;z-index:5;}
+.cg-voet-m{flex:1;text-align:center;font-size:12.5px;color:var(--muted);}
+.cg-voet .btn[disabled]{opacity:.4;cursor:default;}
+
+/* ---------- Voortgang in de rechterkolom ---------- */
+.cg-bar{height:8px;border-radius:8px;background:#EEF3F5;overflow:hidden;}
+.cg-bar i{display:block;height:100%;border-radius:8px;background:var(--mint);transition:width .5s cubic-bezier(.2,.7,.3,1);}
+.cg-vt{font-size:13px;color:var(--muted);margin:8px 0 10px;}
+.cg-vt b{color:var(--navy);}
+.cg-toon{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--navy);cursor:pointer;margin-right:4px;}
+
+/* ---------- Rustiger invoer: de rekenregels onder elk bedrag alleen op verzoek ---------- */
+#page-calculatie:not(.cg-berekening) .cform{display:none;}
+#page-calculatie .ctog{border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;background:#fff;color:var(--ink);font-size:12px;}
+#page-calculatie .ctog:has(input:checked){border-color:var(--mint);background:#F0FAF8;color:var(--navy);font-weight:600;}
+#page-calculatie .cset .field label.ctog{border:0;background:transparent;padding:0;margin:0;font-weight:400;}
+#page-calculatie .cbox{border-radius:12px 12px 12px 22px;padding:14px 16px;}
+
+/* ---------- Losse offerte (shared/js/los-offerte.js) ---------- */
+.los-b{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--teal);border-radius:14px 14px 14px 32px;padding:16px 20px;margin-bottom:16px;}
+.los-b.nee{border-color:var(--crimson);background:#FFFAFB;}
+.los-b > div{flex:1;min-width:260px;}
+.los-b b{display:block;color:var(--navy);font-size:15px;}
+.los-b span{font-size:13px;line-height:1.5;color:var(--ink);}
+.los-b textarea{min-height:64px;}
+
+@media (max-width:960px){.cg-nav{top:64px;border-radius:16px;}.cg-voet{border-radius:16px;bottom:8px;}}
+@media (max-width:640px){.cg-tl{display:none;}.cg-tab.nu .cg-tl{display:inline;}.cg-tab{padding:5px;}.cg-tab.nu{padding-right:12px;}.cg-kop{gap:12px;}.cg-nr{width:36px;height:36px;font-size:17px;}.cg-kop h2{font-size:21px;}
+  .cg-voet-m{display:none;}.cg-voet .btn{flex:1 1 auto;justify-content:center;}}
+@media print{.cg-nav,.cg-voet,.cg-punten,.cg-voortgang,.cg-toon{display:none!important;}.cg-stap{display:block!important;}}
+
+/* Eén kop per stap: de kop van het blok zelf vervalt waar de stap maar één blok heeft */
+#cg-structuur .cg-blok > .fsection > .fs-head,#cg-acc .cg-blok > .fsection > .fs-head,#cg-fisc .cg-blok > .fsection > .fs-head,#cg-sal .cg-blok > .fsection > .fs-head,#cg-aud .cg-blok > .fsection > .fs-head{display:none;}
+/* opslaan en doorgaan staan in de voet van elke stap */
+#page-calculatie .page-head .head-actions .btn{display:none;}
+/* klantstructuur: ruimte voor de diensten naast elkaar */
+#calcStructuur > .ctable:first-child{table-layout:fixed;}
+#calcStructuur > .ctable:first-child th:nth-child(1){width:25%;}
+#calcStructuur > .ctable:first-child th:nth-child(2),#calcStructuur > .ctable:first-child th:nth-child(3){width:17%;}
+#calcStructuur > .ctable:first-child th:nth-child(5){width:36px;}
+#calcStructuur > .ctable:first-child td{vertical-align:middle;}
+#calcStructuur .ctable td .cin{width:100%;min-width:0;}
+@media (max-width:1180px){#calcStructuur > .ctable:first-child{table-layout:auto;min-width:720px;}}
+/* stappenbalk past op één regel; schuift alleen op een smal scherm, zonder zichtbare schuifbalk */
+.cg-nav{scrollbar-width:none;gap:2px;}
+.cg-nav::-webkit-scrollbar{display:none;}
+.cg-lijn{flex:1 1 0;min-width:4px;}
+.cg-tab{padding:6px 10px 6px 6px;gap:7px;}
+@media (max-width:640px){.cg-voet{margin-right:56px;}}

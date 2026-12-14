@@ -44,6 +44,8 @@ laden gedeelde bestanden uit `shared/`.
 | `shared/js/staat.js` | Bewaart leads, offertes, opdrachtbevestigingen, onboarding, reviews, meldingen en het logboek in de browser, per discipline. Zorgt ook dat een nieuwe lead in elke keuzelijst van de flow staat |
 | `shared/js/review.js` | Review en goedkeuring van offertes: aanvragen, beoordelen met toelichting (vier ogen), directiegoedkeuring bij een prijs buiten de bandbreedte, en een blokkade op delen met de klant zonder goedkeuring |
 | `shared/js/opties.js` | Interactieve offerte: opties die de relatiebeheerder klaarzet, de keuzepagina in de klantomgeving met een prijs die direct meebeweegt, akkoord op de gekozen samenstelling en een afschrift (PDF) |
+| `shared/js/calc-gids.js` en `shared/css/calc-gids.css` | De calculatie als geleide invoer: stappen per dienst, controles per stap, voortgang, tussentijds opslaan en een blokkade op de concept-offerte zolang er iets ontbreekt |
+| `shared/js/los-offerte.js` | Regel voor een offerte zonder calculatie: niet in Audit, in Accountancy met toelichting; per lead aan te passen |
 | `shared/js/variabelen.js` | Variabelenoverzicht: alle tarieven, opslagen, productprijzen, staffels en keuze-effecten op één pagina. Inzien voor iedereen, wijzigen door de functioneel beheerder; bewaard in de browser en vastgelegd in het logboek |
 | `tools/een-regels.mjs` | Maakt de bedragen en grenzen van de eenmalige kosten instelbaar (`EEN_REGELS`); gebruikt door het split-script |
 | `shared/js/ui.js` en `shared/css/ui.css` | Beweging (optellende cijfers, processtappen, mijlpalen), smalle schermen (balk bovenaan, uitklapmenu), zoeken over de hele app (Ctrl+K) en lege toestanden. Volgt de instelling "Animaties" en de systeemvoorkeur voor minder beweging |
