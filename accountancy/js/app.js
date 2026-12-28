@@ -1869,7 +1869,7 @@ function calcSig(){try{return JSON.stringify(CALC);}catch(e){return '';}}
   await new Promise(r=>setTimeout(r,0));
   try{STORE.db=window.claude&&claude.use?await claude.use('db'):null;}catch(e){STORE.db=null;}
   try{
-    if(STORE.db){STORE.mode='gedeeld';const snap=await STORE.db.collection('calculaties').get();snap.docs.forEach(d=>{const v=d.data();if(v&&v.naam)STORE.items[v.naam]=v;});}
+    if(STORE.db){STORE.mode='gedeeld';const snap=await STORE.db.collection('accountancy_calculaties').get();snap.docs.forEach(d=>{const v=d.data();if(v&&v.naam)STORE.items[v.naam]=v;});}
     else{STORE.mode='lokaal';let raw=null;try{raw=localStorage.getItem('offertestraat.accountancy.calculaties');}catch(e){}if(raw){const v=JSON.parse(raw);Object.assign(STORE.items,v||{});}}
   }catch(e){STORE.mode=STORE.db?'gedeeld (niet bereikbaar)':'geheugen';}
   STORE.loaded=true;
@@ -1879,7 +1879,7 @@ function calcSig(){try{return JSON.stringify(CALC);}catch(e){return '';}}
 })();
 
 async function stPersist(item){
-  if(STORE.db){await STORE.db.collection('calculaties').doc(slug(item.naam)).set(item);return 'gedeeld';}
+  if(STORE.db){await STORE.db.collection('accountancy_calculaties').doc(slug(item.naam)).set(item);return 'gedeeld';}
   try{localStorage.setItem('offertestraat.accountancy.calculaties',JSON.stringify(STORE.items));return 'lokaal';}catch(e){return 'geheugen';}
 }
 let SAVING=false;
@@ -1963,7 +1963,7 @@ function fbOpts(arr,cur,all){return (all?'<option value="">'+all+'</option>':'')
 function fbSaveLocal(){try{localStorage.setItem('offertestraat.accountancy.bevindingen',JSON.stringify(FB.items));}catch(e){}}
 async function fbLoad(manual){
   try{
-    if(FB.db){const snap=await FB.db.collection('bevindingen').get();FB.items=snap.docs.map(d=>Object.assign({id:d.id},d.data()));FB.mode='Gedeelde lijst: alle testers zien dezelfde meldingen';}
+    if(FB.db){const snap=await FB.db.collection('accountancy_bevindingen').get();FB.items=snap.docs.map(d=>Object.assign({id:d.id},d.data()));FB.mode='Gedeelde lijst: alle testers zien dezelfde meldingen';}
     else{let raw=null;try{raw=localStorage.getItem('offertestraat.accountancy.bevindingen');}catch(e){}FB.items=raw?JSON.parse(raw):[];FB.mode='Lokaal opgeslagen in deze browser (geen gedeelde lijst beschikbaar)';}
   }catch(e){FB.mode='Gedeelde lijst niet bereikbaar, probeer later opnieuw';}
   FB.loaded=true;fbRender();fbBadge();if(manual)toast('Bevindingen ververst');
@@ -2007,14 +2007,14 @@ async function fbSubmit(){
     status:'Nieuw',notitie:'',d:new Date().toISOString(),scherm_px:window.innerWidth+'×'+window.innerHeight,browser:navigator.userAgent.slice(0,160)};
   const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   try{
-    if(FB.db){await FB.db.collection('bevindingen').doc(id).set(it);}
+    if(FB.db){await FB.db.collection('accountancy_bevindingen').doc(id).set(it);}
     FB.items.push(Object.assign({id},it));if(!FB.db)fbSaveLocal();
     fbClose();fbRender();fbBadge();toast('Bevinding #'+nr+' is verstuurd. Dank je!');
   }catch(e){btn.disabled=false;btn.textContent='Versturen';toast('Versturen lukte niet. Je tekst staat er nog; probeer het opnieuw.');}
 }
 async function fbSet(id,key,val){
   const it=FB.items.find(i=>i.id===id);if(!it)return;it[key]=val;
-  try{if(FB.db){const c=Object.assign({},it);delete c.id;await FB.db.collection('bevindingen').doc(id).set(c);}else fbSaveLocal();fbBadge();if(key==='status'){fbRender();toast('Status van #'+it.nr+': '+val);}}
+  try{if(FB.db){const c=Object.assign({},it);delete c.id;await FB.db.collection('accountancy_bevindingen').doc(id).set(c);}else fbSaveLocal();fbBadge();if(key==='status'){fbRender();toast('Status van #'+it.nr+': '+val);}}
   catch(e){toast('Opslaan lukte niet. Je hebt mogelijk geen schrijfrechten.');}
 }
 function fbFilterSel(id,label,vals){const s=document.getElementById(id);if(!s)return;const cur=s.value;s.innerHTML=fbOpts(vals,cur,label);if(cur&&![...s.options].some(o=>o.value===cur))s.value='';}

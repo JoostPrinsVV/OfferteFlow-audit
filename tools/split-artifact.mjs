@@ -109,6 +109,7 @@ const nKeys = (appJs.match(/'offertestraat\./g) || []).length;
 if (!nKeys) fail('geen localStorage-sleutels gevonden');
 appJs = appJs.replaceAll("'offertestraat.", `'offertestraat.${disc}.`);
 appJs = eenRegels(appJs);   // eenmalige kosten instelbaar via het variabelenoverzicht
+appJs = appJs.replaceAll("collection('calculaties')", `collection('${disc}_calculaties')`).replaceAll("collection('bevindingen')", `collection('${disc}_bevindingen')`);   // eigen collecties per discipline in de gedeelde opslag
 appJs = appJs.replaceAll('OfferteStraat', 'Opmaat');   // de app heet Opmaat
 // Het meldformulier is voor testers: dat moet uit de teksten blijken.
 appJs = appJs.replace('<h2>Bevinding melden</h2>', '<span class="fb-tag">Testomgeving</span><h2>Testbevinding melden</h2><div class="fb-note"><b>Dit formulier is voor testers van Opmaat.</b> Meld hier wat in de app niet werkt, onduidelijk is of beter kan. Je melding gaat naar het ontwikkelteam, niet naar een klant of collega.</div>')
@@ -118,7 +119,7 @@ html = html.replace(scriptRe,
   '<script src="../shared/js/vva-assets.js"></script>\n' +
   '<script src="../shared/js/vv-serif-font.js"></script>\n' +
   '<script src="js/app.js"></script>\n' +
-  (disc === 'accountancy' ? '<script src="../shared/js/seed.js"></script>\n<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/staat.js"></script>\n<script src="../shared/js/review.js"></script>\n<script src="../shared/js/opties.js"></script>\n<script src="../shared/js/los-offerte.js"></script>\n<script src="../shared/js/calc-gids.js"></script>\n<script src="../shared/js/oc-gids.js"></script>\n<script src="../shared/js/variabelen.js"></script>\n<script src="../shared/js/ui.js"></script>\n<script src="../shared/js/klantpagina.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
+  (disc === 'accountancy' ? '<script src="../shared/js/seed.js"></script>\n<script src="../shared/js/app-extra.js"></script>\n<script src="../shared/js/staat.js"></script>\n<script src="../shared/js/review.js"></script>\n<script src="../shared/js/opties.js"></script>\n<script src="../shared/js/los-offerte.js"></script>\n<script src="../shared/js/calc-gids.js"></script>\n<script src="../shared/js/oc-gids.js"></script>\n<script src="../shared/js/variabelen.js"></script>\n<script src="../shared/js/ui.js"></script>\n<script src="../shared/js/klantpagina.js"></script>\n<script src="../shared/js/deel.js"></script>\n' : ''));   // basismodules, animaties en smalle schermen
 html = html.replace('<h1>Prospects</h1>', '<h1>Leads</h1>').replace('<div class="qa-t">Prospects</div>', '<div class="qa-t">Leads</div>');
 
 // Tikfout uit de artifact herstellen: knop "Bedrijfspresentatie delen" bij twee leads.

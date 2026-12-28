@@ -19,15 +19,35 @@ const RV={aangevraagd:'Wacht op review',directie:'Wacht op directie',afgewezen:'
 const ALG={k:'algemeen',t:'Algemeen',kort:'AL'};
 let DATA=[],F={disc:'alle',tab:'overzicht',status:'alle',q:'',fb:{status:'',prio:'',type:''}};
 
+/* ---------- Gedeelde opslag (alleen als Claude-artifact) ----------
+   Dan komen de gegevens uit de database van de artifact, zodat je het werk van alle collega's ziet. */
+let DB=null;
+async function dbStart(){try{DB=window.claude&&claude.use?await claude.use('db'):null;}catch(e){DB=null;}}
+function dbLees(col){return Promise.race([DB.collection(col).get().then(s=>s.docs.map(d=>Object.assign({id:d.id},d.data()))),new Promise(r=>setTimeout(()=>r(null),10000))]).catch(()=>null);}
+function bewaar(naam,inhoud,type){
+  const lokaal=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([inhoud],{type:type||'text/csv'}));a.download=naam;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+  if(!(window.claude&&claude.use)){lokaal();return;}
+  claude.use('downloads').then(dl=>dl?dl.save({filename:naam,data:inhoud}):lokaal()).catch(e=>{if(!(e&&e.code==='declined'))meld('Exporteren lukt hier niet');});
+}
+
 /* ---------- Gegevens per discipline ---------- */
 function rijen(html){const t=document.createElement('table');t.innerHTML='<tbody>'+html+'</tbody>';return $$('tr',t);}
 const tx=(r,s)=>{const e=s?$(s,r):r;return e?e.textContent.replace(/\s+/g,' ').trim():'';};
 async function laad(d){
-  const st=ls.get(d.k+'.staat',null),inst=ls.get(d.k+'.instellingen',{});
-  let rows=st&&st.v===2&&st.rows?st.rows:null,bron='bewaard';
+  let st=ls.get(d.k+'.staat',null);const inst=ls.get(d.k+'.instellingen',{});
+  let rows=st&&st.v===2&&st.rows?st.rows:null,bron='bewaard',fb=null;
   if(!rows){bron='beginstand';rows={};
     try{const doc=new DOMParser().parseFromString(await (await fetch('../'+d.k+'/index.html',{cache:'no-store'})).text(),'text/html');
       ['prospectRows','offRows','obRows'].forEach(id=>{const e=doc.getElementById(id);rows[id]=e?e.innerHTML:'';});}catch(e){bron='niet bereikbaar';}}
+  if(DB){                                            // gedeelde onderdelen gaan voor op wat in deze browser staat
+    const delen=await dbLees(d.k+'_staat');
+    if(delen){bron='gedeeld';st=Object.assign({},st&&st.v===2?st:{});
+      delen.forEach(x=>{if(x.v!==2||typeof x.json!=='string')return;
+        try{if(x.id==='leads')rows.prospectRows=x.json;else if(x.id==='offertes')rows.offRows=x.json;
+          else if(x.id==='ob'){const o=JSON.parse(x.json);rows.obRows=o.rows||'';st.ob=o.map||[];}
+          else if(['onb','klant','reviews','log'].includes(x.id))st[x.id]=JSON.parse(x.json);}catch(e){}});}
+    const l=await dbLees(d.k+'_bevindingen');if(l)fb=l;
+  }
   const reviews=(st&&st.reviews)||{},klant=new Set((st&&st.klant)||KLANT_SEED),onb=(st&&st.onb)||ONB_SEED(),obMap=new Map((st&&st.ob)||[]);
   const leads=rijen(rows.prospectRows||'').map(r=>({naam:tx(r,'.cellmain'),contact:tx(r.children[1]),status:r.dataset.status||'',vest:r.dataset.vestiging||''})).filter(l=>l.naam);
   const offertes=rijen(rows.offRows||'').map(r=>{const naam=tx(r,'.cellmain'),dt=datum(tx(r.children[5])),rv=reviews[naam];
@@ -36,11 +56,12 @@ async function laad(d){
   const taken=Object.entries(onb).flatMap(([naam,o])=>o.tasks.map(t=>Object.assign({naam},t)));
   return {d,bron,herinner:+inst.herinnerDagen||14,leads,offertes,obs,onb,taken,klant,obMap,reviews,
     log:((st&&st.log)||[]).map(a=>({d:new Date(a.d),wie:a.wie,wat:a.wat,disc:d})),
-    fb:ls.get(d.k+'.bevindingen',[]).map(i=>Object.assign({},i,{disc:d}))};
+    fb:(fb||ls.get(d.k+'.bevindingen',[])).map(i=>Object.assign({},i,{disc:d}))};
 }
-async function laadAlles(){DATA=await Promise.all(DISCIPLINES.map(laad));teken();}
+let ALG_FB=null;
+async function laadAlles(){if(DB===null)await dbStart();DATA=await Promise.all(DISCIPLINES.map(laad));if(DB){const l=await dbLees('algemeen_bevindingen');if(l)ALG_FB=l;}teken();}
 function zicht(){return DATA.filter(x=>F.disc==='alle'||x.d.k===F.disc);}
-function fbAlle(){return DATA.flatMap(x=>x.fb).concat(ls.get('algemeen.bevindingen',[]).map(i=>Object.assign({},i,{disc:ALG})));}
+function fbAlle(){return DATA.flatMap(x=>x.fb).concat((ALG_FB||ls.get('algemeen.bevindingen',[])).map(i=>Object.assign({},i,{disc:ALG})));}
 
 /* ---------- Openstaande workflows ---------- */
 function workflows(x){
@@ -106,8 +127,14 @@ function tekenWorkflows(){
 const FB_TYPES=['Fout','Rekenregel','Onduidelijk','Verbetering','Nieuwe wens','Eindoordeel'],FB_PRIO={Must:'Must have',Should:'Should have',Could:'Could have'},FB_STATUS=['Nieuw','In behandeling','Opgenomen in bouw','Opgelost','Afgewezen'];
 function fbZicht(){const f=F.fb;return fbAlle().filter(i=>(F.disc==='alle'||i.disc.k===F.disc)&&(!f.status||(i.status||'Nieuw')===f.status)&&(!f.prio||i.prio===f.prio)&&(!f.type||i.type===f.type))
   .sort((a,b)=>(({Must:0,Should:1,Could:2})[a.prio]-({Must:0,Should:1,Could:2})[b.prio])||(new Date(b.d)-new Date(a.d)));}
-function fbZet(disc,id,veld,v){const l=ls.get(disc+'.bevindingen',[]),it=l.find(i=>i.id===id);if(!it)return;it[veld]=v;ls.set(disc+'.bevindingen',l);
-  const x=DATA.find(d=>d.d.k===disc);if(x)x.fb=l.map(i=>Object.assign({},i,{disc:x.d}));if(veld==='status'){teken();meld('Status bijgewerkt: '+v);}}
+function fbZet(disc,id,veld,v){
+  const x=DATA.find(d=>d.d.k===disc),gedeeld=DB&&(disc==='algemeen'?ALG_FB:x&&x.bron==='gedeeld');
+  if(gedeeld){const l=disc==='algemeen'?ALG_FB:x.fb,it=l.find(i=>i.id===id);if(!it)return;it[veld]=v;
+    const c=Object.assign({},it);delete c.id;delete c.disc;
+    DB.collection(disc+'_bevindingen').doc(id).set(c).then(()=>{if(veld==='status')meld('Status bijgewerkt: '+v);},()=>meld('Opslaan lukte niet. Je hebt mogelijk geen schrijfrechten.'));
+    if(veld==='status')teken();return;}
+  const l=ls.get(disc+'.bevindingen',[]),it=l.find(i=>i.id===id);if(!it)return;it[veld]=v;ls.set(disc+'.bevindingen',l);
+  if(x)x.fb=l.map(i=>Object.assign({},i,{disc:x.d}));if(veld==='status'){teken();meld('Status bijgewerkt: '+v);}}
 function tekenFb(){
   const alle=fbAlle().filter(i=>F.disc==='alle'||i.disc.k===F.disc),l=fbZicht(),sel=(k,opts,leeg)=>'<select onchange="F.fb.'+k+'=this.value;teken()"><option value="">'+leeg+'</option>'+opts.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(F.fb[k]===v?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>';
   let h='<div class="kpis">'+kpi(alle.length,'Meldingen totaal')+kpi(alle.filter(i=>i.prio==='Must').length,'Must have','',alle.some(i=>i.prio==='Must'&&(i.status||'Nieuw')==='Nieuw'))+kpi(alle.filter(i=>(i.status||'Nieuw')==='Nieuw').length,'Nog niet beoordeeld')+kpi(alle.filter(i=>i.status==='Opgelost').length,'Opgelost')+kpi(new Set(alle.map(i=>i.tester)).size,'Testers')+'</div>';
@@ -118,11 +145,11 @@ function tekenFb(){
       '<td><b>'+esc(i.tester)+'</b><br><span class="mut">'+(d?d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):'')+'</span></td>'+
       '<td><select aria-label="Status van '+i.disc.kort+'-'+i.nr+'" onchange="fbZet(\''+i.disc.k+'\',\''+i.id+'\',\'status\',this.value)">'+FB_STATUS.map(s=>'<option'+(s===st?' selected':'')+'>'+s+'</option>').join('')+'</select><textarea aria-label="Notitie bij '+i.disc.kort+'-'+i.nr+'" placeholder="Notitie of reactie" onchange="fbZet(\''+i.disc.k+'\',\''+i.id+'\',\'notitie\',this.value.trim())">'+esc(i.notitie||'')+'</textarea></td></tr>';}).join('')+'</tbody></table></div>'
     :'<div class="leeg"><b>'+(alle.length?'Geen meldingen met dit filter':'Nog geen testbevindingen')+'</b><span>'+(alle.length?'Pas het filter aan.':'Testers melden een bevinding met de knop rechtsonder in een discipline, of hier via "Testbevinding melden".')+'</span></div>';
-  return h+'</section><p class="bron">Testbevindingen worden in deze browser bewaard, per discipline. Een tester die op een ander apparaat werkt, exporteert zijn lijst en stuurt die op.</p>';
+  return h+'</section><p class="bron">'+(DB?'Testbevindingen komen uit de gedeelde opslag: je ziet de meldingen van alle testers.':'Testbevindingen worden in deze browser bewaard, per discipline. Een tester die op een ander apparaat werkt, exporteert zijn lijst en stuurt die op.')+'</p>';
 }
 function fbExport(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',l=fbZicht();if(!l.length){meld('Er is niets om te exporteren');return;}
   const csv='﻿'+['Nr;Discipline;Datum;Tester;Rol;Scherm;Lead;Type;Prioriteit;Wat zie je;Verwacht of voorstel;Status;Notitie'].concat(l.map(i=>[i.disc.kort+'-'+i.nr,i.disc.t,i.d?new Date(i.d).toLocaleString('nl-NL'):'',i.tester,i.rol,i.scherm,i.lead,i.type,FB_PRIO[i.prio]||i.prio,i.wat,i.verwacht,i.status||'Nieuw',i.notitie].map(q).join(';'))).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Opmaat_testbevindingen_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);meld(l.length+' bevinding'+(l.length===1?'':'en')+' geëxporteerd');}
+  bewaar('Opmaat_testbevindingen_'+new Date().toISOString().slice(0,10)+'.csv',csv);meld(l.length+' bevinding'+(l.length===1?'':'en')+' geëxporteerd');}
 function fbNieuw(){const naam=ls.get('algemeen.tester','')||'';
   $('#dlgIn').innerHTML='<span class="lbl mint">Testomgeving</span><h2>Testbevinding melden</h2><p class="dlg-n"><b>Dit formulier is voor testers van Opmaat.</b> Meld hier wat op de startpagina of in dit dashboard niet werkt, onduidelijk is of beter kan. Voor een scherm binnen een discipline gebruik je de knop rechtsonder in die discipline.</p>'+
     '<label>Jouw naam *<input id="fbN" value="'+esc(naam)+'" placeholder="Voor- en achternaam"></label><div class="two"><label>Type *<select id="fbT">'+FB_TYPES.map(t=>'<option>'+t+'</option>').join('')+'</select></label><label>Prioriteit *<select id="fbP">'+Object.entries(FB_PRIO).map(([k,v])=>'<option value="'+k+'"'+(k==='Should'?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+
@@ -131,8 +158,10 @@ function fbNieuw(){const naam=ls.get('algemeen.tester','')||'';
   $('#dlg').classList.add('open');setTimeout(()=>$(naam?'#fbW':'#fbN').focus(),40);}
 function dlgDicht(){$('#dlg').classList.remove('open');}
 function fbVerstuur(){const naam=$('#fbN').value.trim(),wat=$('#fbW').value.trim();if(!naam||!wat){meld('Vul je naam en "Wat zie je?" in');return;}
-  ls.set('algemeen.tester',naam);const l=ls.get('algemeen.bevindingen',[]),nr=l.reduce((m,i)=>Math.max(m,+i.nr||0),0)+1;
+  ls.set('algemeen.tester',naam);const l=ALG_FB||ls.get('algemeen.bevindingen',[]),nr=l.reduce((m,i)=>Math.max(m,+i.nr||0),0)+1;
   l.push({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nr,tester:naam,type:$('#fbT').value,prio:$('#fbP').value,scherm:$('#fbS').value,wat,verwacht:$('#fbV').value.trim(),rol:'Beheerdersdashboard',lead:'',status:'Nieuw',notitie:'',d:new Date().toISOString()});
+  if(ALG_FB){const it=l[l.length-1],c=Object.assign({},it);delete c.id;
+    DB.collection('algemeen_bevindingen').doc(it.id).set(c).then(()=>meld('Bevinding AL-'+nr+' is verstuurd. Dank je!'),()=>{l.pop();teken();meld('Versturen lukte niet. Je hebt mogelijk geen schrijfrechten.');});dlgDicht();teken();return;}
   ls.set('algemeen.bevindingen',l);dlgDicht();teken();meld('Bevinding AL-'+nr+' is verstuurd. Dank je!');}
 
 /* ---------- Logboek (over alle disciplines) ---------- */
@@ -143,10 +172,10 @@ function tekenLog(){const l=logZicht(),alle=zicht().flatMap(x=>x.log),zelf=alle.
     '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="zoek" placeholder="Zoek op klant, gebruiker of actie..." value="'+esc(F.lq||'')+'" oninput="F.lq=this.value;teken(true)"></div></div>';
   h+=l.length?'<div class="tw"><table><thead><tr><th>Moment</th><th>Discipline</th><th>Gebruiker</th><th>Actie</th></tr></thead><tbody>'+l.map(a=>'<tr'+(/zelf gereviewd/i.test(a.wat)?' class="zelf"':'')+'><td class="nw">'+a.d.toLocaleString('nl-NL',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</td><td>'+tag(a.disc)+'</td><td class="nw">'+esc(a.wie)+'</td><td>'+esc(a.wat)+'</td></tr>').join('')+'</tbody></table></div>'
     :'<div class="leeg"><b>'+(alle.length?'Niets gevonden':'Nog geen acties vastgelegd')+'</b><span>'+(alle.length?'Pas de zoekterm of het filter aan.':'Elke actie in een discipline komt hier te staan: wie, wanneer en wat.')+'</span></div>';
-  return h+'</section><p class="bron">Het logboek wordt in deze browser bewaard. Wie een offerte zelf reviewt, staat hier met naam, rol, tijdstip en toelichting.</p>';}
+  return h+'</section><p class="bron">'+(DB?'Het logboek komt uit de gedeelde opslag.':'Het logboek wordt in deze browser bewaard.')+' Wie een offerte zelf reviewt, staat hier met naam, rol, tijdstip en toelichting.</p>';}
 function logExport(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',l=logZicht();if(!l.length){meld('Er is niets om te exporteren');return;}
   const csv='\ufeff'+['Moment;Discipline;Gebruiker;Actie'].concat(l.map(a=>[a.d.toLocaleString('nl-NL'),a.disc.t,a.wie,a.wat].map(q).join(';'))).join('\r\n');
-  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));el.download='Opmaat_logboek_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);document.body.removeChild(el);},500);meld(l.length+' regels geëxporteerd');}
+  bewaar('Opmaat_logboek_'+new Date().toISOString().slice(0,10)+'.csv',csv);meld(l.length+' regels geëxporteerd');}
 
 /* ---------- Navigatie ---------- */
 const TABS={overzicht:['Overzicht',tekenOverzicht],offertes:['Offertes',tekenOffertes],workflows:['Workflows en opvolging',tekenWorkflows],logboek:['Logboek',tekenLog],bevindingen:['Testbevindingen',tekenFb]};
