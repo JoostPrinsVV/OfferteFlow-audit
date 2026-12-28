@@ -88,7 +88,7 @@ html = replaceOnce(html,
   'merknaam in sidebar');
 html = replaceOnce(html,
   '  </div>\n  <nav class="nav">',
-  '  </div>\n  <a class="disc-switch" href="../" title="Terug naar de startpagina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Startpagina</a>\n  <nav class="nav">',
+  '  </div>\n  <a class="disc-switch" href="../index.html" title="Terug naar de startpagina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Startpagina</a>\n  <nav class="nav">',
   'begin van de navigatie');
 
 // 6. Script: VVA-assets en VV Serif-fontloader naar shared/, rest naar <discipline>/js/app.js.

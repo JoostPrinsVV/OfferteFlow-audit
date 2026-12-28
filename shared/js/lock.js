@@ -5,6 +5,7 @@
    De pincode staat hier als SHA-256-hash; wijzig de hash om de code te veranderen. */
 (function(){
   var HASH='03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',KEY='offertestraat.ontgrendeld';
+  if(window.claude&&window.claude.use)return; /* als Claude-artifact: toegang loopt via het Claude-account */
   try{if(sessionStorage.getItem(KEY)==='1')return;}catch(e){}
   var base=new URL('../',document.currentScript.src).href;
   var st=document.createElement('style');st.id='vvLockStyle';

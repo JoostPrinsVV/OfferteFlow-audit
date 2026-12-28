@@ -375,7 +375,7 @@ function xEnter(p){
   }catch(e){console.error(e);}
 }
 var _goX=go;go=function(p,noHist){
-  if(p==='bevindingen'){stSaveNu();location.href='../overzicht/#bevindingen';return;}   // overzicht van testbevindingen staat in het beheerdersdashboard
+  if(p==='bevindingen'){stSaveNu();location.href='../overzicht/index.html#bevindingen';return;}   // overzicht van testbevindingen staat in het beheerdersdashboard
   if(!document.getElementById('page-'+p))p='dashboard';
   if(p==='herbevestig'&&noHist)p='opdrachten';   // zonder gekozen opdrachtbevestiging valt er niets te herbevestigen
   drawerClose();_goX(p);
